@@ -159,6 +159,8 @@ function createMockVscode() {
       onDidOpenTextDocument: () => disposable(),
       onDidSaveTextDocument: () => disposable(),
       onDidChangeTextDocument: () => disposable(),
+      onDidCloseTextDocument: () => disposable(),
+      onDidChangeWorkspaceFolders: () => disposable(),
       getConfiguration: () => ({
         get: (_key, dflt) => settings[_key.replace(/^.*\./, "")] ?? dflt,
       }),

@@ -193,15 +193,33 @@ if (!vsce) {
 
 // ── 5. Сборка .vsix ─────────────────────────────────────────────────────────
 
+// Движок в пакет: тогда расширение подсказывает классы и в проекте, где нет rendit-code/core.
+step("Кладу движок в пакет…");
+const engineSrc = path.join(rootDir, "rendit-code", "core");
+const engineDst = path.join(extDir, "engine");
+if (!fs.existsSync(path.join(engineSrc, "config.mjs"))) {
+  fail("Не найден rendit-code/core — движок нечего класть в пакет.");
+}
+fs.rmSync(engineDst, { recursive: true, force: true });
+fs.cpSync(engineSrc, engineDst, { recursive: true });
+
 step("Собираю расширение…");
 fs.rmSync(vsix, { force: true });
 
+let packaged = false;
 try {
   run(
     `${vsce} package --allow-missing-repository --skip-license --out ${quote(vsix)}`,
     { cwd: extDir },
   );
+  packaged = true;
 } catch {
+  packaged = false;
+}
+// Временная копия движка нужна только на время упаковки.
+fs.rmSync(engineDst, { recursive: true, force: true });
+
+if (!packaged) {
   fail(
     "Не удалось собрать .vsix. Посмотрите ошибку выше.\n" +
       "  Если ошибка связана с @vscode/vsce, установите его вручную:\n" +

@@ -1,7 +1,12 @@
 // Загрузка движка проекта и общий каталог подсказок. Своих правил у расширения нет:
-// оно импортирует rendit-code/core из папки проекта и спрашивает его, поэтому подсказки
-// всегда совпадают с тем, что реально попадёт в CSS.
+// оно импортирует движок и спрашивает его, поэтому подсказки всегда совпадают с тем,
+// что реально попадёт в CSS.
+//
+// Движок берётся из проекта (rendit-code/core) — он главный и знает токены проекта.
+// Если в проекте движка нет (обычный Next.js, а расширение поставили из Marketplace),
+// работает встроенная копия из пакета расширения (engine/): классы без токенов проекта.
 const vscode = require("vscode");
+const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const state = require("./state");
@@ -9,6 +14,15 @@ const { summarize, propertyOf } = require("./describe");
 
 const cap = (value, max = 56) =>
   value.length > max ? `${value.slice(0, max - 1)}…` : value;
+
+// Движок проекта, иначе встроенный (engine/ рядом с extension.js). null — движка нет вовсе.
+function resolveCoreDir(root, extensionDir) {
+  const isCore = (dir) => fs.existsSync(path.join(dir, "config.mjs"));
+  const projectCore = path.join(root, "rendit-code", "core");
+  if (isCore(projectCore)) return projectCore;
+  const bundled = path.join(extensionDir, "engine");
+  return isCore(bundled) ? bundled : null;
+}
 
 // Понятные подписи частых вариантов; остальные показывают селектор/@media как есть.
 const VARIANT_LABEL = {
@@ -32,10 +46,13 @@ const VARIANT_LABEL = {
 
 async function loadProject(root) {
   const stamp = Date.now();
-  const load = (file) =>
-    import(
-      `${pathToFileURL(path.join(root, "rendit-code", "core", file)).href}?v=${stamp}`
+  const core = resolveCoreDir(root, path.join(__dirname, ".."));
+  if (!core)
+    throw new Error(
+      `движок не найден: ни ${path.join(root, "rendit-code", "core")}, ни встроенный`,
     );
+  const load = (file) =>
+    import(`${pathToFileURL(path.join(core, file)).href}?v=${stamp}`);
   const [
     { loadConfig },
     { createGenerator },
@@ -129,9 +146,16 @@ async function findRoots() {
     "**/node_modules/**",
     20,
   );
-  state.roots = files
-    .map((f) => path.dirname(f.fsPath))
-    .sort((a, b) => b.length - a.length);
+  const roots = files.map((f) => path.dirname(f.fsPath));
+
+  // Проекта с конфигом нет — работаем от папок workspace со встроенным движком:
+  // расширение должно подсказывать классы сразу после установки, без настройки.
+  if (roots.length === 0) {
+    for (const folder of vscode.workspace.workspaceFolders ?? [])
+      roots.push(folder.uri.fsPath);
+  }
+
+  state.roots = roots.sort((a, b) => b.length - a.length);
 }
 
 // Проект, в котором лежит файл (самая глубокая папка с rendit.config.mjs).
@@ -148,10 +172,17 @@ function reloadAll() {
   return findRoots();
 }
 
-// Конфиг движка или токены изменились — перезагрузить проект. Срабатывает на watcher в extension.js.
+// Конфиг движка, токены или сам движок изменились — перезагрузить проект. Срабатывает на watcher в extension.js.
 async function onConfigChange(uri) {
   if (uri.fsPath.includes(`${path.sep}node_modules${path.sep}`)) return;
   if (uri.fsPath.endsWith("rendit.config.mjs")) return reloadAll();
+
+  // Правили код движка (rendit-code/core/*.mjs) — модули закэшированы, нужен свежий импорт.
+  if (uri.fsPath.includes(`${path.sep}rendit-code${path.sep}core${path.sep}`)) {
+    state.projects.clear();
+    return;
+  }
+
   for (const [root, p] of state.projects) {
     const project = await p;
     const isToken = project?.config.tokenInfo.files.some(
@@ -170,4 +201,5 @@ module.exports = {
   projectFor,
   reloadAll,
   onConfigChange,
+  resolveCoreDir,
 };

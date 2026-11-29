@@ -1,11 +1,19 @@
 
 import Link from "next/link";
+import Image from 'next/image'
 
 import TachometerSVG from '@/assets/svg/tachometer-alt.svg';
 import ChevronRightSVG from '@/assets/svg/chevron-right.svg';
 
 import { Spotlight } from "@/components/ui/Spotlight"; 
 import { ThemeToggleComponent } from "@/components/ui/ThemeToggle";
+
+import AdvantagesPhoto1  from '@/assets/img/engine_icon.png';
+import AdvantagesPhoto2  from '@/assets/img/token_icons.png';
+import AdvantagesPhoto3  from '@/assets/img/colors_icon.png';
+import AdvantagesPhoto4  from '@/assets/img/optimization_icon.png';
+import AdvantagesPhoto5  from '@/assets/img/typography_icon.png';
+import AdvantagesPhoto6  from '@/assets/img/Integration_icon.png';
 
 import OTPInput from "@/components/ui/OTPinput";
 
@@ -14,8 +22,8 @@ export default function Home() {
 
   return (
     <main>
-      <section>
-        <div className="container pt-88 pb-100 max-sm:pt-40 text-center">
+      <section className="max-sm:min-h-[calc(100dvh_-_60px)] max-sm:flex max-sm:items-center max-sm:pb-80">
+        <div className="container text-center">
               <div className={[
                 'sticky',
                 'flex justify-center place-items-center',
@@ -62,74 +70,80 @@ export default function Home() {
           <div className="row gutter-20 text-center">
               <div className="col-6 md:col-6 lg:col-2 mb-20">
                 <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
-                  <TachometerSVG
-                    width={40}
-                    height={40}
-                    aria-hidden="true"
-                    className="fill-violet-500 m-auto"
+                  <Image
+                    src={AdvantagesPhoto1}
+                    alt="фото"
+                    width={100} 
+                    height={100}
+                    className="mx-auto"
                   />
-                  <h3 className="mt-10 mb-5">Движок</h3>
-                  <p className="text-gray-400">Гибкая система стилей</p>
+                  <h3 className="mb-5">Движок</h3>
+                  <p className="text-gray-400">Стили для каждого</p>
                 </div>
               </div>
               <div className="col-6 md:col-6 lg:col-2 mb-20">
                 <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
-                  <TachometerSVG
-                    width={40}
-                    height={40}
-                    aria-hidden="true"
-                    className="fill-violet-500 m-auto"
+                  <Image
+                    src={AdvantagesPhoto2}
+                    alt="фото"
+                    width={100} 
+                    height={100}
+                    className="mx-auto"
                   />
-                  <h3 className="mt-10 mb-5">Движок</h3>
-                  <p className="text-gray-400">Гибкая система стилей</p>
+                  <h3 className="mt-10 mb-5">Токены</h3>
+                  <p className="text-gray-400">Темы адаптируются</p>
                 </div>
               </div>
               <div className="col-6 md:col-6 lg:col-2 mb-20">
                 <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
-                  <TachometerSVG
-                    width={40}
-                    height={40}
-                    aria-hidden="true"
-                    className="fill-violet-500 m-auto"
+                  <Image
+                    src={AdvantagesPhoto3}
+                    alt="фото"
+                    width={100} 
+                    height={100}
+                    className="mx-auto"
                   />
-                  <h3 className="mt-10 mb-5">Движок 777</h3>
-                  <p className="text-gray-400">Гибкая система стилей</p>
+                  <h3 className="mt-10 mb-5">Цвета</h3>
+                  <p className="text-gray-400">Цвета OKLCH</p>
                 </div>
               </div>
               <div className="col-6 md:col-6 lg:col-2 mb-20">
                 <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
-                  <TachometerSVG
-                    width={40}
-                    height={40}
-                    aria-hidden="true"
-                    className="fill-violet-500 m-auto"
+                  <Image
+                    src={AdvantagesPhoto4}
+                    alt="фото"
+                    width={100} 
+                    height={100}
+                    className="mx-auto"
                   />
-                  <h3 className="mt-10 mb-5">Движок</h3>
-                  <p className="text-gray-400">Гибкая система стилей</p>
+                  <h3 className="mt-10 mb-5">Сборка</h3>
+                  <p className="text-gray-400">Чистый конечный CSS</p>
                 </div>
               </div>
               <div className="col-6 md:col-6 lg:col-2 mb-20">
                 <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
-                  <TachometerSVG
-                    width={40}
-                    height={40}
-                    aria-hidden="true"
-                    className="fill-violet-500 m-auto"
+                  <Image
+                    src={AdvantagesPhoto5}
+                    alt="фото"
+                    width={100} 
+                    height={100}
+                    className="mx-auto"
                   />
-                  <h3 className="mt-10 mb-5">Движок</h3>
-                  <p className="text-gray-400">Гибкая система стилей</p>
+                  <h3 className="mt-10 mb-5">Типографика</h3>
+                  <p className="text-gray-400">Гибкая типографика</p>
                 </div>
               </div>
               <div className="col-6 md:col-6 lg:col-2 mb-20">
                 <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
-                  <TachometerSVG
-                    width={40}
-                    height={40}
-                    aria-hidden="true"
-                    className="fill-violet-500 m-auto"
+                  <Image
+                    src={AdvantagesPhoto6}
+                    alt="фото"
+                    width={100} 
+                    height={100}
+                    className="mx-auto"
                   />
-                  <h3 className="mt-10 mb-5">Движок</h3>
-                  <p className="text-gray-400">Гибкая система стилей</p>
+                  <h3 className="mt-10 mb-5">Интеграция</h3>
+                  <p className="text-gray-400">Простое подключение</p>
                 </div>
               </div>
           </div>
@@ -247,7 +261,7 @@ export default function Home() {
 
       <section>
         <div className="h-1000">
-          <div className="p-15 bg-red">
+          <div className=''>
             123
           </div>
         </div>
@@ -256,3 +270,4 @@ export default function Home() {
     </main>
   );
 }
+

@@ -50,22 +50,42 @@ async function updateDiagnostics(doc) {
   }
 }
 
-const debounce = (fn, ms) => {
-  let timer = null;
-  return (...args) => {
+// Свой таймер на каждый документ: правка одного файла не отменяет проверку другого.
+const timers = new Map();
+
+function scheduleDiagnostics(doc) {
+  const key = doc.uri.toString();
+  clearTimeout(timers.get(key));
+  timers.set(
+    key,
+    setTimeout(() => {
+      timers.delete(key);
+      void updateDiagnostics(doc);
+    }, 400),
+  );
+}
+
+// Документ закрыли — убрать таймер и старые предупреждения.
+function clearDiagnostics(doc) {
+  const key = doc.uri.toString();
+  const timer = timers.get(key);
+  if (timer) {
     clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-};
+    timers.delete(key);
+  }
+  state.diagnostics?.delete(doc.uri);
+}
 
 // Подписки для проверки классов; собираются в activate().
 function registerDiagnostics(context) {
-  const onDoc = (doc) => updateDiagnostics(doc);
-  const onEdit = debounce((e) => updateDiagnostics(e.document), 400);
+  const onDoc = (doc) => void updateDiagnostics(doc);
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument(onDoc),
     vscode.workspace.onDidSaveTextDocument(onDoc),
-    vscode.workspace.onDidChangeTextDocument(onEdit),
+    vscode.workspace.onDidChangeTextDocument((e) =>
+      scheduleDiagnostics(e.document),
+    ),
+    vscode.workspace.onDidCloseTextDocument(clearDiagnostics),
   );
 }
 

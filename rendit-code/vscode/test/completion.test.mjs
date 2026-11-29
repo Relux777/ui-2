@@ -2,7 +2,15 @@
 // и проверяем provideCompletionItems на разных вводах.
 
 import assert from "node:assert/strict";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import Module, { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -19,6 +27,8 @@ Module._load = function (request, parent, isMain) {
 };
 
 const { activate } = require("../extension.js");
+const { classStrings } = require("../src/context.js");
+const { resolveCoreDir } = require("../src/project.js");
 
 // ui-2 (папка с rendit.config.mjs) — на два уровня выше test/.
 const ROOT = path.resolve(
@@ -118,12 +128,33 @@ test('className="padding-bottom" — pb-* по свойству', async () => {
   assert.ok(items.some((i) => i.label === "pb-4"));
 });
 
-test("пробел между классами → списка нет", async () => {
+test("после пробела — список для следующего класса", async () => {
   const items = await suggest("flex ");
-  assert.equal(items, null);
+  assert.ok(items && items.length > 9000, `получено ${items?.length}`);
+  assert.ok(items.some((i) => i.label === "bg-primary"));
 });
 
-test('className="hover:" — классы с вариантом', async () => {
+test('className="flex bg" — следующий класс фильтруется по bg', async () => {
+  const items = await suggest("flex bg");
+  assert.ok(items && items.length > 0);
+  assert.ok(items[0].label.startsWith("bg-"), `первый: ${items[0].label}`);
+  assert.ok(items.some((i) => i.label === "bg-primary"));
+});
+
+test("className={['flex', 'gap-10']} — подсказки во второй строке массива", async () => {
+  const snippet = `<div className={["flex", "gap-10"].join(" ")} />`;
+  const doc = docWith(snippet);
+  const at = snippet.indexOf('"gap-10"') + 5; // курсор сразу после "gap-
+  const result = await provider.provideCompletionItems(
+    doc,
+    new vscode.Position(0, at),
+  );
+  const items = result?.items ?? null;
+  assert.ok(items && items.length > 0);
+  assert.ok(items.some((i) => i.label === "gap-4"));
+});
+
+test("варианты подписаны: hover:", async () => {
   const items = await suggest("hover:");
   assert.ok(items.length > 9000);
   assert.ok(items[0].label.startsWith("hover:"));
@@ -139,4 +170,134 @@ test("вне className — списка нет", async () => {
   const pos = new vscode.Position(0, 12);
   const result = await provider.provideCompletionItems(doc, pos);
   assert.equal(result, null);
+});
+
+test("classStrings: строки из массива и из cn()", () => {
+  const values = classStrings(
+    `<div className={["flex", "gap-10"].join(" ")} /><div className="p-4" />`,
+  ).map((s) => s.value);
+  assert.ok(values.includes("flex"));
+  assert.ok(values.includes("gap-10"));
+  assert.ok(values.includes("p-4"));
+});
+
+test("package.json: подсказки внутри строк включены для всех языков", () => {
+  const pkg = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  const defaults = pkg.contributes.configurationDefaults;
+  assert.ok(defaults, "нужен contributes.configurationDefaults");
+  for (const language of [
+    "typescriptreact",
+    "javascriptreact",
+    "typescript",
+    "javascript",
+    "html",
+    "markdown",
+    "mdx",
+    "vue",
+    "svelte",
+    "astro",
+  ]) {
+    // VS Code в configurationDefaults принимает плоские ключи через точку
+    const quick = defaults[`[${language}]`]?.["editor.quickSuggestions"];
+    assert.ok(quick, `нет настроек для ${language}`);
+    assert.equal(quick.strings, true, `${language}: strings должно быть true`);
+    assert.equal(quick.other, true, `${language}: other должно быть true`);
+  }
+});
+
+test('className="margin-right" — подсказывает mr-*', async () => {
+  const items = await suggest("margin-right");
+  assert.ok(items && items.length > 0, "по CSS-свойству должен быть список");
+  assert.ok(items.some((i) => i.label === "mr-4"));
+});
+
+// Грубая имитация фильтра VS Code: пункт остаётся, если набранный текст (в item.range)
+// совпадает с filterText как подпоследовательность.
+function fuzzyMatch(typed, filter) {
+  if (!typed) return true;
+  const t = typed.toLowerCase();
+  const f = filter.toLowerCase();
+  let i = 0;
+  for (const ch of t) {
+    i = f.indexOf(ch, i);
+    if (i === -1) return false;
+    i++;
+  }
+  return true;
+}
+
+function surviving(items, doc) {
+  return items.filter((item) =>
+    fuzzyMatch(
+      item.range ? doc.getText(item.range) : "",
+      item.filterText ?? item.label,
+    ),
+  );
+}
+
+test('class="margin-left — пункты не отфильтровываются VS Code', async () => {
+  const snippet = `<div class ="margin-left">`;
+  const doc = docWith(snippet);
+  const pos = new vscode.Position(0, snippet.indexOf('"margin-left"') + 12);
+  const result = await provider.provideCompletionItems(doc, pos);
+  const items = result?.items ?? [];
+  assert.ok(items.length > 0, "провайдер ничего не вернул");
+  const alive = surviving(items, doc);
+  assert.ok(alive.length > 0, "после фильтра VS Code список пуст");
+  assert.ok(
+    alive.some((i) => i.label === "ml-4"),
+    "нет ml-4",
+  );
+  const ml = items.find((i) => i.label === "ml-4");
+  assert.ok(
+    ml.filterText.includes("margin-left"),
+    `filterText должен содержать свойство: ${ml.filterText}`,
+  );
+});
+
+test('className="padding-bottom" — пункты проходят фильтр VS Code', async () => {
+  const items = await suggest("padding-bottom");
+  const alive = surviving(
+    items,
+    docWith(`<div className="padding-bottom">x</div>`),
+  );
+  assert.ok(alive.some((i) => i.label === "pb-4"));
+});
+
+test('className="margin" — m-* и mr-* по CSS-свойству', async () => {
+  const items = await suggest("margin");
+  assert.ok(items.some((i) => i.label === "m-4"));
+  assert.ok(items.some((i) => i.label === "mr-4"));
+});
+
+test("resolveCoreDir: движок проекта важнее встроенного", () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "rendit-core-"));
+  try {
+    const project = path.join(tmp, "project");
+    const extensionDir = path.join(tmp, "extension");
+    const projectCore = path.join(project, "rendit-code", "core");
+    const bundled = path.join(extensionDir, "engine");
+
+    mkdirSync(projectCore, { recursive: true });
+    mkdirSync(bundled, { recursive: true });
+    writeFileSync(path.join(projectCore, "config.mjs"), "");
+    writeFileSync(path.join(bundled, "config.mjs"), "");
+
+    // проект со своим движком — берём его
+    assert.equal(resolveCoreDir(project, extensionDir), projectCore);
+    // движка в проекте нет — встроенный
+    assert.equal(
+      resolveCoreDir(path.join(tmp, "empty"), extensionDir),
+      bundled,
+    );
+    // нет ни того, ни другого — null
+    assert.equal(
+      resolveCoreDir(path.join(tmp, "empty"), path.join(tmp, "nofx")),
+      null,
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

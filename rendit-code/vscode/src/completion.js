@@ -59,12 +59,15 @@ function baseItems(project) {
 }
 
 const completionProvider = {
-  async provideCompletionItems(doc, pos) {
+  async provideCompletionItems(doc, pos, cancellationToken) {
     const content = classStringBefore(doc, pos);
     if (content === null) return null;
 
     const project = await projectFor(doc);
     if (!project) return null;
+
+    // Запрос устарел (пользователь уже что-то ввёл) — не тратим время на список.
+    if (cancellationToken?.isCancellationRequested) return null;
 
     const token = content.split(/\s+/).pop() ?? "";
     const parts = project.splitTopLevel(token, ":");
@@ -80,7 +83,10 @@ const completionProvider = {
     const { utilities, variants, utilityByClass } = baseItems(project);
     const range = new vscode.Range(pos.translate(0, -token.length), pos);
 
-    const make = (item, text, score) => {
+    // filter — по чему VS Code фильтрует список (по умолчанию сам вставляемый текст).
+    // Для поиска по CSS-свойству важно отдать в filterText набранное свойство:
+    // иначе VS Code сравнивает «margin-left» с «ml-4» и выбрасывает пункт из списка.
+    const make = (item, text, score, filter = text) => {
       // label = text: чтобы вариант показывался целиком (hover:pb-4, а не pb-4)
       const completion = new vscode.CompletionItem(text, item.kind);
       completion.sortText = `${String(score).padStart(5, "0")}${item.sortText}`;
@@ -88,7 +94,7 @@ const completionProvider = {
       completion.documentation = item.documentation;
       completion.command = item.command;
       completion.insertText = text;
-      completion.filterText = text;
+      completion.filterText = filter;
       completion.range = range;
       if (item.renditClass) {
         completion.renditClass = text;
@@ -100,9 +106,8 @@ const completionProvider = {
     const matches = [];
 
     if (query === "") {
-      // Пусто: сразу после кавычки (content === "") или после варианта (hover:).
-      // После пробела (между классами) — не подсказываем.
-      if (parts.length === 1 && content !== "") return null;
+      // Пусто: сразу после кавычки, после пробела между классами или после варианта (hover:).
+      // Везде показываем все классы — ввод дальше их фильтрует.
       for (const utility of utilities) {
         matches.push({
           item: utility,
@@ -155,6 +160,8 @@ const completionProvider = {
                 item,
                 text: `${prefix}${cls}`,
                 score: 1000 + seen.size,
+                // «margin-left» (набрано) должно совпасть: свойство + сам класс
+                filter: `${prefix}${prop} ${prefix}${cls}`,
               });
               added++;
             }
@@ -166,7 +173,9 @@ const completionProvider = {
 
     matches.sort((a, b) => a.score - b.score);
     return new vscode.CompletionList(
-      matches.map(({ item, text, score }) => make(item, text, score)),
+      matches.map(({ item, text, score, filter }) =>
+        make(item, text, score, filter),
+      ),
       false,
     );
   },

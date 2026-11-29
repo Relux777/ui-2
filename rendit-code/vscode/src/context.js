@@ -98,6 +98,38 @@ function classStrings(text) {
   for (const m of text.matchAll(attr))
     out.push({ start: m.index + m[0].indexOf(m[1]) + 1, value: m[2] });
 
+  // className={["flex", "gap-10"].join(" ")} — строки внутри массива
+  const arrayStart = /\bclassName\s*=\s*\{\s*\[/g;
+  for (const m of text.matchAll(arrayStart)) {
+    let depth = 1;
+    let quote = null;
+    let quoteStart = -1;
+    let escaped = false;
+    for (let i = m.index + m[0].length; i < text.length; i++) {
+      const ch = text[i];
+      if (quote) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === "\\") {
+          escaped = true;
+        } else if (ch === quote) {
+          out.push({
+            start: quoteStart + 1,
+            value: text.slice(quoteStart + 1, i),
+          });
+          quote = null;
+        }
+      } else if (ch === "'" || ch === '"' || ch === "`") {
+        quote = ch;
+        quoteStart = i;
+      } else if (ch === "[") {
+        depth++;
+      } else if (ch === "]" && --depth === 0) {
+        break;
+      }
+    }
+  }
+
   const fns = classFunctions().map(escapeRe).join("|");
   if (fns) {
     for (const call of text.matchAll(

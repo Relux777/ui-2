@@ -14,10 +14,10 @@ const vscode = require("vscode");
 const state = require("./src/state");
 const { LANGUAGES, TRIGGER_CHARS } = require("./src/config");
 const {
-  getProject,
   findRoots,
   reloadAll,
   onConfigChange,
+  projectFor,
 } = require("./src/project");
 const { completionProvider } = require("./src/completion");
 const { hoverProvider } = require("./src/hover");
@@ -25,6 +25,13 @@ const { colorProvider } = require("./src/color");
 const { registerDiagnostics } = require("./src/diagnostics");
 
 const SELECTOR = LANGUAGES.map((language) => ({ language, scheme: "file" }));
+
+// Прогреваем движок только для проекта активного файла: в монорепозитории
+// не тратим время на остальные проекты — они загрузятся лениво при первом обращении.
+async function warmActiveProject() {
+  const active = vscode.window.activeTextEditor?.document;
+  if (active) await projectFor(active);
+}
 
 async function activate(context) {
   state.log = vscode.window.createOutputChannel("RenDit Code");
@@ -45,28 +52,36 @@ async function activate(context) {
     vscode.languages.registerColorProvider(SELECTOR, colorProvider),
     vscode.commands.registerCommand("renditCode.reload", async () => {
       await reloadAll();
+      void warmActiveProject();
       vscode.window.setStatusBarMessage(
         "RenDit Code: конфиг и токены перезагружены",
         3000,
       );
     }),
+    // Добавили или убрали папку в workspace — пересобрать список проектов.
+    vscode.workspace.onDidChangeWorkspaceFolders(async () => {
+      await reloadAll();
+      void warmActiveProject();
+    }),
   );
 
   registerDiagnostics(context);
 
-  // Конфиг движка или токены изменились — перезагрузить проект.
-  const watcher = vscode.workspace.createFileSystemWatcher(
+  // Конфиг движка, токены или сам движок изменились — сбросить кэш проекта.
+  for (const pattern of [
     "**/{rendit.config.mjs,*.scss,package.json}",
-  );
-  context.subscriptions.push(
-    watcher,
-    watcher.onDidChange(onConfigChange),
-    watcher.onDidCreate(onConfigChange),
-    watcher.onDidDelete(onConfigChange),
-  );
+    "**/rendit-code/core/*.mjs",
+  ]) {
+    const watcher = vscode.workspace.createFileSystemWatcher(pattern);
+    context.subscriptions.push(
+      watcher,
+      watcher.onDidChange(onConfigChange),
+      watcher.onDidCreate(onConfigChange),
+      watcher.onDidDelete(onConfigChange),
+    );
+  }
 
-  // Прогреть движок заранее, чтобы первая подсказка была мгновенной.
-  for (const root of state.roots) getProject(root);
+  void warmActiveProject();
 }
 
 function deactivate() {
