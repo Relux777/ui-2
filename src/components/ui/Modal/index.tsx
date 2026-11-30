@@ -1,21 +1,19 @@
 "use client";
 
-// Модальное окно на <dialog> — то же стекло RenDit SCSS, что у .sheet (Modal в том же _sheet.scss):
-// страница под окном затемнена и размыта, окно в верхнем слое, Esc закрывает, фокус браузер держит сам.
-// Позиция — пропсом: position="center" (карточка по центру, по умолчанию), right/left (панель сбоку),
-// bottom (лист снизу). На телефоне позиция своя — phone (по умолчанию bottom: лист смахивается вниз,
-// как в iOS и Android); смахивание — только на телефоне, только когда внизу и только за шапку.
-// Смахнули дальше порога — окно доезжает вниз от места отпускания и только потом закрывается:
-// нативный close() сам анимацию не доигрывает.
-// Открыть и закрыть — через ref (open, close). Сменилась страница — окно закрывается само.
-// inline — окно внутри родительской рамки (превью в конструкторе): без верхнего слоя, зато со своей
-// подложкой (затемнение + размытие, как у настоящего ::backdrop), клик по ней закрывает окно.
-// Содержимое — обычный ReactNode, файлы рядом: content/content_N.tsx. Кнопкам контента не нужны пропсы:
-// хук useModalClose() возвращает close окна, в котором лежит контент.
+// Модальное окно на <dialog> — то же оформление RenDit SCSS, что у .sheet.
+// Настоящее окно открывается через showModal(): браузер удерживает фокус,
+// помещает диалог в top layer и закрывает его по Escape.
+//
+// position — расположение на компьютере/планшете; phone — расположение на телефоне.
+// Нижний лист можно смахнуть вниз за шапку. Свайп доступен только на экранах <620px.
+// backdrop: blur / dim / none; close: slide / fade / none.
+// inline используется только для превью внутри родительской рамки конструктора.
+// Содержимое закрывает окно через useModalClose().
 
-
+import  X  from "@/assets/svg/x.svg";
 import { usePathname } from "next/navigation";
 import {
+  type CSSProperties,
   createContext,
   type PointerEvent,
   type ReactNode,
@@ -29,45 +27,71 @@ import {
   useState,
 } from "react";
 
-import  X  from "@/assets/svg/x.svg";
-
 export type ModalHandle = { open: () => void; close: () => void };
 export type ModalPosition = "center" | "right" | "left" | "bottom";
-
-// close текущего окна для контента; вне окна — пустое действие
-const ModalCloseContext = createContext<ModalHandle["close"]>(() => {});
-
-/** кнопка контента закрывает окно: const close = useModalClose() */
-export function useModalClose() {
-  return useContext(ModalCloseContext);
-}
+export type ModalBackdrop = "blur" | "dim" | "none";
+export type ModalTone = "theme" | "dark" | "light";
+export type ModalClose = "slide" | "fade" | "none";
 
 type Props = {
   ref?: Ref<ModalHandle>;
-  /** id окна — по нему его находят тесты */
+  /** id окна — удобно для тестов и связи с триггером */
   id?: string;
-  /** заголовок окна, подписывает <dialog> для скринридера */
+  /** обязательный доступный заголовок диалога */
   title: string;
-  /** строка под заголовком; блок в разметке, поэтому не <p> */
+  /** необязательное описание под заголовком */
   subtitle?: ReactNode;
   /** позиция на компьютере и планшете */
   position?: ModalPosition;
-  /** позиция на телефоне; по умолчанию bottom — лист со смахиванием */
+  /** позиция на телефоне; по умолчанию bottom */
   phone?: ModalPosition;
-  /** классы окна: например, своя ширина, радиус или фон (bg-primary) */
+  /** blur — затемнение с размытием; dim — фон без размытия; none — без подложки */
+  backdrop?: ModalBackdrop;
+  /** плотность фона в режиме dim, диапазон 0–100; по умолчанию 80 */
+  dim?: number;
+  /** цвет подложки в режиме dim */
+  tone?: ModalTone;
+  /** сила размытия в режиме blur, px; по умолчанию 8 */
+  blur?: number;
+  /** анимация программного закрытия: slide / fade / none */
+  close?: ModalClose;
+  /** классы самого окна: ширина, радиус, фон и т. п. */
   className?: string;
-  /** окно внутри родительской рамки — для превью в документации */
+  /** окно внутри родительской рамки — только для превью */
   inline?: boolean;
   children: ReactNode;
 };
 
-// смахнули вниз дальше — окно закрывается
+type DragState = {
+  pointerId: number;
+  y: number;
+  dy: number;
+  height: number;
+};
+
 const SWIPE_CLOSE = 110;
-// sm в RenDit SCSS — 620px (как у .sheet). В JS и в классах должно быть одно и то же
-const PHONE = "(width < 620px)";
-// с этих элементов жест не начинается: у них свои нажатия и выделение
+const PHONE_QUERY = "(width < 620px)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const NO_SWIPE =
-  'button, a, input, textarea, select, [contenteditable="true"], [role="button"]';
+  'button, a, input, textarea, select, label, [contenteditable="true"], [role="button"], [role="slider"], [data-no-swipe]';
+
+function clamp(value: number, min: number, max: number, fallback: number) {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+function dimColor(dim: number, tone: ModalTone) {
+  if (tone === "dark") return `rgb(0 0 0 / ${dim}%)`;
+  if (tone === "light") return `rgb(255 255 255 / ${dim}%)`;
+  return `color-mix(in oklab, var(--background) ${dim}%, transparent)`;
+}
+
+const ModalCloseContext = createContext<ModalHandle["close"]>(() => {});
+
+/** Возвращает функцию закрытия Modal, внутри которого находится компонент. */
+export function useModalClose() {
+  return useContext(ModalCloseContext);
+}
 
 export function Modal({
   ref,
@@ -76,6 +100,11 @@ export function Modal({
   subtitle,
   position = "center",
   phone = "bottom",
+  backdrop = "blur",
+  dim = 80,
+  tone = "theme",
+  blur = 8,
+  close: closeMode = "slide",
   className = "",
   inline = false,
   children,
@@ -83,169 +112,295 @@ export function Modal({
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  // в режиме inline верхнего слоя нет — окно показывается атрибутом open, подложка своя
+  const subtitleId = useId();
+
   const [inlineOpen, setInlineOpen] = useState(false);
-  // нажатие началось на затемнении — только тогда click по нему закрывает окно
-  // (а не click, который браузер присылает после касания открывшей кнопки)
   const downOnBackdrop = useRef(false);
-  // высота окна замеряется один раз при начале жеста: offsetHeight в pointermove — лишний layout
-  const drag = useRef<{ y: number; dy: number; height: number } | null>(null);
-  // таймер страховки: если transitionend почему-то не придёт — окно всё равно закроется
-  const slidOut = useRef<number | null>(null);
+  const drag = useRef<DragState | null>(null);
 
-  const close = useCallback(() => {
-    if (inline) setInlineOpen(false);
-    else dialogRef.current?.close();
-  }, [inline]);
+  // Обработчик и страховочный таймер текущей анимации свайпа.
+  const exitEnd = useRef<((event: TransitionEvent) => void) | null>(null);
+  const exitTimer = useRef<number | null>(null);
 
-  const clearSlideOut = useCallback(() => {
-    if (slidOut.current !== null) {
-      window.clearTimeout(slidOut.current);
-      slidOut.current = null;
+  const safeDim = clamp(dim, 0, 100, 80);
+  const safeBlur = clamp(blur, 0, 64, 8);
+  const hasSubtitle = subtitle !== undefined && subtitle !== null && subtitle !== false;
+
+  const clearExit = useCallback(() => {
+    const dialog = dialogRef.current;
+
+    if (dialog && exitEnd.current) {
+      dialog.removeEventListener("transitionend", exitEnd.current);
+    }
+    exitEnd.current = null;
+
+    if (exitTimer.current !== null) {
+      window.clearTimeout(exitTimer.current);
+      exitTimer.current = null;
     }
   }, []);
+
+  // Очищает временные inline-стили жеста. Вызывается при обычном закрытии,
+  // отмене жеста и перед новым открытием.
+  const resetMotionStyles = useCallback((target = dialogRef.current) => {
+    drag.current = null;
+    if (!target) return;
+
+    target.style.removeProperty("transition");
+    target.style.removeProperty("translate");
+    target.style.removeProperty("opacity");
+    target.style.removeProperty("--sheet-drag");
+    delete target.dataset.dragging;
+  }, []);
+
+  const close = useCallback(() => {
+    clearExit();
+    downOnBackdrop.current = false;
+
+    if (inline) {
+      setInlineOpen(false);
+      return;
+    }
+
+    const dialog = dialogRef.current;
+    resetMotionStyles(dialog);
+    if (dialog) {
+      delete dialog.dataset.swipeExit;
+      dialog.close();
+    }
+  }, [clearExit, inline, resetMotionStyles]);
 
   useImperativeHandle(
     ref,
     () => ({
       open() {
-        const dialog = dialogRef.current;
         if (inline) {
           setInlineOpen(true);
           return;
         }
+
+        const dialog = dialogRef.current;
         if (!dialog || dialog.open) return;
-        clearSlideOut();
-        dialog.style.removeProperty("transition");
-        dialog.style.removeProperty("translate");
-        dialog.style.removeProperty("--sheet-drag");
-        delete dialog.dataset.dragging;
+
+        clearExit();
+        resetMotionStyles(dialog);
+        delete dialog.dataset.swipeExit;
         dialog.showModal();
       },
       close,
     }),
-    [close, inline, clearSlideOut],
+    [clearExit, close, inline, resetMotionStyles],
   );
 
-  // сменилась страница (переход из окна, «назад») — окно закрыто
-  // biome-ignore lint/correctness/useExhaustiveDependencies: закрываем именно при смене адреса
+  // Смена маршрута закрывает оставшееся открытым окно.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: закрываем только при смене pathname
   useEffect(() => {
     close();
   }, [pathname, close]);
 
-  // окно смонтировалось уже открытым (inline) — и при повторном открытии сбрасываем смахивание
-  // смахнуть лист вниз: только телефон, только когда окно там внизу
+  // На размонтировании не оставляем таймеры и слушатели transitionend.
+  useEffect(() => {
+    return () => {
+      clearExit();
+      resetMotionStyles();
+    };
+  }, [clearExit, resetMotionStyles]);
+
   const swipeable = phone === "bottom" && !inline;
 
-  // вернуться на место после отмены жеста (браузер отменил, звонок, свернули приложение)
-  const cancelDrag = () => {
-    const dialog = dialogRef.current;
-    drag.current = null;
-    if (!dialog) return;
-    dialog.style.removeProperty("transition");
-    dialog.style.translate = "";
-    delete dialog.dataset.dragging;
-    dialog.style.removeProperty("--sheet-drag");
+  const cancelDrag = (event: PointerEvent<HTMLElement>) => {
+    const active = drag.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    resetMotionStyles();
   };
 
-  // смахнули дальше порога: окно само доезжает вниз от места отпускания, и только потом close()
-  const slideOut = () => {
+  // Завершает жест после анимации. translate/opacity намеренно остаются на
+  // закрытом dialog: это не даёт close="fade" или close="none" вернуть лист
+  // в исходное положение между окончанием жеста и закрытием. open() всё очищает.
+  const startSwipeExit = (
+    property: "translate" | "opacity",
+    duration: number,
+    easing: string,
+  ) => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!dialog || !dialog.open) return;
+
+    let finished = false;
+
     const finish = () => {
-      clearSlideOut();
-      dialog.removeEventListener("transitionend", onEnd);
+      if (finished) return;
+      finished = true;
+      clearExit();
+      dialog.dataset.swipeExit = "";
       dialog.style.removeProperty("transition");
-      dialog.style.removeProperty("translate");
-      dialog.style.removeProperty("--sheet-drag");
-      delete dialog.dataset.dragging;
-      close();
+      dialog.style.setProperty("--sheet-drag", "1");
+      dialog.close();
     };
-    const onEnd = (e: TransitionEvent) => {
-      if (e.propertyName === "translate") finish();
+
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== dialog || event.propertyName !== property) return;
+      finish();
     };
+
+    exitEnd.current = onEnd;
     dialog.addEventListener("transitionend", onEnd);
-    slidOut.current = window.setTimeout(finish, 400);
-    dialog.style.transition = "translate 0.3s ease-in";
-    dialog.style.translate = "0 100%";
+    exitTimer.current = window.setTimeout(finish, duration + 140);
+
+    // Во время отпускания фон мягко уходит вместе с листом.
+    dialog.style.setProperty("--sheet-drag", "1");
+
+    if (property === "translate") {
+      dialog.style.transition = `translate ${duration}ms ${easing}`;
+      dialog.style.translate = "0 100%";
+    } else {
+      dialog.style.transition = `opacity ${duration}ms ${easing}`;
+      dialog.style.opacity = "0";
+    }
   };
 
-  const onPointerDown = (e: PointerEvent<HTMLElement>) => {
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (
+      !swipeable ||
+      !window.matchMedia(PHONE_QUERY).matches ||
+      event.button !== 0 ||
+      !event.isPrimary
+    ) {
+      return;
+    }
+
+    const target = event.target;
+    if (target instanceof Element && target.closest(NO_SWIPE)) return;
+
     const dialog = dialogRef.current;
-    if (!swipeable || !matchMedia(PHONE).matches || e.button !== 0) return;
-    if (!dialog) return;
-    if ((e.target as HTMLElement).closest(NO_SWIPE)) return;
-    clearSlideOut();
+    if (!dialog || !dialog.open) return;
+
+    clearExit();
+    resetMotionStyles(dialog);
+
     drag.current = {
-      y: e.clientY,
+      pointerId: event.pointerId,
+      y: event.clientY,
       dy: 0,
       height: dialog.offsetHeight || 1,
     };
-    // пока тянем — окно идёт за пальцем без задержки; ставим один раз, а не в каждом pointermove
+
+    // Во время движения не запускаем CSS transition — лист следует за пальцем.
     dialog.style.transition = "none";
-    e.currentTarget.setPointerCapture(e.pointerId);
+
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      resetMotionStyles(dialog);
+    }
   };
-  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    const d = drag.current;
+
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const active = drag.current;
     const dialog = dialogRef.current;
-    if (!d || !dialog) return;
-    d.dy = Math.max(0, e.clientY - d.y);
-    dialog.style.translate = `0 ${d.dy}px`;
-    // насколько окно смахнули (0…1) — по ней тает размытие и затемнение страницы (.modal::backdrop)
+    if (!active || active.pointerId !== event.pointerId || !dialog) return;
+
+    active.dy = Math.max(0, event.clientY - active.y);
+    dialog.style.translate = `0 ${active.dy}px`;
     dialog.dataset.dragging = "";
     dialog.style.setProperty(
       "--sheet-drag",
-      Math.min(1, d.dy / d.height).toFixed(3),
+      Math.min(1, active.dy / active.height).toFixed(3),
     );
   };
-  // отпустили: дальше порога — доезжаем вниз и закрываемся, ближе — пружина возвращает на место
-  const onPointerUp = () => {
-    const d = drag.current;
+
+  const onPointerUp = (event: PointerEvent<HTMLElement>) => {
+    const active = drag.current;
     const dialog = dialogRef.current;
+    if (!active || active.pointerId !== event.pointerId || !dialog) return;
+
     drag.current = null;
-    if (!d || !dialog) return;
     delete dialog.dataset.dragging;
-    if (d.dy > SWIPE_CLOSE) {
-      slideOut();
+
+    if (active.dy > SWIPE_CLOSE) {
+      // При отключённых анимациях закрываем сразу. Иначе способ ухода
+      // соответствует close, при этом положение листа сохраняется до закрытия.
+      if (window.matchMedia(REDUCED_MOTION_QUERY).matches) {
+        close();
+      } else if (closeMode === "slide") {
+        startSwipeExit("translate", 300, "ease-in");
+      } else if (closeMode === "fade") {
+        startSwipeExit("opacity", 220, "ease");
+      } else {
+        dialog.dataset.swipeExit = "";
+        dialog.style.setProperty("--sheet-drag", "1");
+        dialog.close();
+      }
       return;
     }
-    // transition снимается — возврат ведёт пружина из .modal, как у .sheet
+
+    // Порог не пройден — возвращаем лист на место с CSS-пружиной.
     dialog.style.removeProperty("transition");
-    dialog.style.translate = "";
+    dialog.style.removeProperty("translate");
     dialog.style.removeProperty("--sheet-drag");
+  };
+
+  const dialogStyle = {
+    "--modal-dim": `${safeDim}%`,
+    "--modal-blur": `${safeBlur}px`,
+  } as CSSProperties;
+
+  const inlineBackdropStyle: CSSProperties = {
+    ...(backdrop === "dim"
+      ? { backgroundColor: dimColor(safeDim, tone) }
+      : {}),
+    ...(backdrop === "blur"
+      ? {
+          backdropFilter: `blur(${safeBlur}px)`,
+          WebkitBackdropFilter: `blur(${safeBlur}px)`,
+        }
+      : {}),
   };
 
   return (
     <>
-      {/* подложка inline-окна: в настоящем окне её рисует ::backdrop, в превью — этот слой;
-          клик по нему (мимо окна) закрывает. Пока окно закрыто — слой прозрачный и не ловит мышь */}
       {inline && (
         <div
           aria-hidden="true"
           data-modal-backdrop
           data-open={inlineOpen || undefined}
           onClick={close}
-          className="absolute inset-0 bg-black/28 backdrop-blur-8 opacity-0 pointer-events-none transition-opacity duration-300 data-open:opacity-100 data-open:pointer-events-auto"
+          style={inlineBackdropStyle}
+          className={`absolute inset-0 opacity-0 pointer-events-none transition-opacity duration-300 motion-reduce:transition-none data-open:opacity-100 data-open:pointer-events-auto ${
+            backdrop === "blur" ? "bg-black/28" : ""
+          }`}
         />
       )}
-      {/* клик мимо окна (по затемнению) приходит самому <dialog> — закрываем; с клавиатуры закрывает Esc */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Esc у модального <dialog> работает сам */}
+
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: клик по нативной подложке dialog закрывает окно; клавиатурное закрытие обеспечивается Escape через onCancel. */}
       <dialog
         ref={dialogRef}
         id={id}
         aria-labelledby={titleId}
+        aria-describedby={hasSubtitle ? subtitleId : undefined}
         data-pos={position}
         data-phone={phone}
+        data-backdrop={backdrop}
+        data-tone={tone}
+        data-close={closeMode}
         data-inline={inline || undefined}
         open={inline ? inlineOpen || undefined : undefined}
+        style={dialogStyle}
         className={`modal ${className}`}
-        onPointerDown={(e) => {
-          downOnBackdrop.current = e.target === e.currentTarget;
-        }}
-        onClick={(e) => {
-          const onBackdrop =
-            e.target === e.currentTarget && downOnBackdrop.current;
+        onCancel={() => {
+          clearExit();
           downOnBackdrop.current = false;
+          delete dialogRef.current?.dataset.swipeExit;
+          resetMotionStyles();
+        }}
+        onPointerDown={(event) => {
+          downOnBackdrop.current = event.target === event.currentTarget;
+        }}
+        onClick={(event) => {
+          const onBackdrop =
+            event.target === event.currentTarget && downOnBackdrop.current;
+
+          downOnBackdrop.current = false;
+
           if (onBackdrop) close();
         }}
       >
@@ -255,33 +410,38 @@ export function Modal({
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={cancelDrag}
+            onLostPointerCapture={cancelDrag}
             className="relative shrink-0 flex items-center gap-12 px-20 pt-18 pb-14 touch-none sm:touch-auto"
           >
-            {/* «ручка» листа на телефоне */}
             <span
               aria-hidden="true"
               className="sm:hidden absolute top-8 left-1/2 -translate-x-1/2 w-40 h-5 br-full bg-foreground/15"
             />
+
             <div className="flex flex-col min-w-0">
               <h2 id={titleId} className="font-18 font-w-700 -letter-s-1">
                 {title}
               </h2>
-              {subtitle && (
-                <div className="truncate font-13 text-foreground-muted">
+              {hasSubtitle && (
+                <div
+                  id={subtitleId}
+                  className="truncate font-13 text-foreground-muted"
+                >
                   {subtitle}
                 </div>
               )}
             </div>
+
             <button
               type="button"
               aria-label="Закрыть"
               onClick={close}
-              className="ml-auto size-32 shrink-0 br-full grid place-items-center bg-foreground/5 text-foreground/70 transition hover:bg-foreground/10 hover:text-foreground active:scale-92"
+              className="ml-auto size-40 shrink-0 br-full grid place-items-center bg-foreground/5 text-foreground/70 transition hover:bg-foreground/10 hover:text-foreground active:scale-92 motion-reduce:transition-none"
             >
               <X width={18} height={18} aria-hidden="true" />
             </button>
           </header>
-          {/* содержимое прокручивается внутри окна; края окна не выходят за экран */}
+
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-20 pt-2 pb-20">
             <ModalCloseContext.Provider value={close}>
               {children}
