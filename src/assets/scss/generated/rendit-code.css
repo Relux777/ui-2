@@ -89,9 +89,6 @@
   .top-\[calc\(0px\+env\(safe-area-inset-top\)\)\] {
     top: calc(0px + env(safe-area-inset-top));
   }
-  .top-\[calc\(10px\+env\(safe-area-inset-top\)\)\] {
-    top: calc(10px + env(safe-area-inset-top));
-  }
   .-right-100 {
     right: -100px;
   }
@@ -521,12 +518,6 @@
   .justify-self-start {
     justify-self: start;
   }
-  .line-clamp-2 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
   .truncate {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -567,6 +558,9 @@
   }
   .br-14 {
     border-radius: 14px;
+  }
+  .br-16 {
+    border-radius: 16px;
   }
   .br-36 {
     border-radius: 36px;
@@ -688,6 +682,9 @@
   .bg-\[linear-gradient\(135deg\,\#4f4f4f\,\#2d2c2b\)\] {
     background-image: linear-gradient(135deg,#4f4f4f,#2d2c2b);
   }
+  .bg-\[linear-gradient\(135deg\,\#f3e2ad_0\%\,\#c9a44c_35\%\,\#fff4cf_50\%\,\#b88f36_68\%\,\#e8d59a_100\%\)\] {
+    background-image: linear-gradient(135deg,#f3e2ad 0%,#c9a44c 35%,#fff4cf 50%,#b88f36 68%,#e8d59a 100%);
+  }
   .bg-\[linear-gradient\(160deg\,\#2b2b33\,\#0f0f12\)\] {
     background-image: linear-gradient(160deg,#2b2b33,#0f0f12);
   }
@@ -708,6 +705,9 @@
   }
   .bg-\[radial-gradient\(circle_at_center\,rgba\(255\,255\,255\,0\.15\)_0\%\,transparent_70\%\)\] {
     background-image: radial-gradient(circle at center,rgba(255,255,255,0.15) 0%,transparent 70%);
+  }
+  .bg-gradient-accent {
+    background-image: var(--gradient-accent);
   }
   .bg-gradient-brand {
     background-image: var(--gradient-brand);
@@ -1280,6 +1280,9 @@
   }
   .active\:bg-surface-muted\/50:active {
     background-color: color-mix(in oklab, var(--surface-muted) 50%, transparent);
+  }
+  .active\:opacity-80:active {
+    opacity: 0.8;
   }
   .aria-pressed\:text-foreground[aria-pressed="true"] {
     color: var(--foreground);

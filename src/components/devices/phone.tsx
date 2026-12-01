@@ -8,7 +8,7 @@ import FastForwardSVG from "@/assets/svg/filled/fast-forward.svg";
 import PauseSVG from "@/assets/svg/filled/pause.svg";
 import RewindSVG from "@/assets/svg/filled/rewind.svg";
 import WifiSVG from "@/assets/svg/filled/wifi.svg";
-
+import PlaySVG from "@/assets/svg/filled/play.svg";
 
 export default function PhoneSectionComponent() {
   const [islandOpen, setIslandOpen] = useState(false);
@@ -419,18 +419,39 @@ useEffect(() => {
             <h3 className="font-w-400">Подборка музыки</h3>
             <button className="h-34 px-15 br-36 transition-[background, scale] duration-200 ease-out hover:bg-background/10 active:bg-background/20 active:scale-95" type="button">Все</button>
           </div>
-          <div className="flex gap-20 overflow-y-auto scrollbar-none">
-            <div className=" bg-background/20 backdrop-blur-4 br-36 p-15 w-140 p-10">
-              <div className="bg-gradient-brand size-80 br-12 m-auto"></div>
-              <div className="line-clamp-2 text-center mt-10"><h4 className="font-w-400 leading-20">Курс на звёзды</h4><p className="text-gray-400 font-12">Твой путь в бескрайний космос</p></div>
+          <div className="flex gap-20 overflow-y-auto scrollbar-none ">
+            <div className=" bg-background/20 backdrop-blur-4 br-16 p-15 w-140 shadow-7">
+              <button type="button" className="flex items-center justify-center bg-gradient-brand size-80 br-12 m-auto transition-[opacity, scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95">
+                <PauseSVG
+                    width={30}
+                    height={30}
+                    aria-hidden="true"
+                    className="fill-foreground"
+                  />
+              </button>
+              <div className="text-center mt-10"><h4 className="font-w-400 leading-20">Любимое</h4></div>
             </div>
-            <div className=" bg-background/20 backdrop-blur-4 br-36 p-15 w-140 p-10">
-              <div className="bg-gradient-brand size-80 br-12 m-auto"></div>
-              <div className="line-clamp-2 text-center mt-10"><h4 className="font-w-400 leading-20">Курс на звёзды</h4><p className="text-gray-400 font-12">Твой путь в бескрайний космос</p></div>
+            <div className=" bg-background/20 backdrop-blur-4 br-16 p-15 w-140 shadow-7">
+              <button type="button" className="flex items-center justify-center bg-[linear-gradient(135deg,#f3e2ad_0%,#c9a44c_35%,#fff4cf_50%,#b88f36_68%,#e8d59a_100%)] size-80 br-12 m-auto transition-[opacity, scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95">
+                <PlaySVG
+                    width={30}
+                    height={30}
+                    aria-hidden="true"
+                    className="fill-foreground"
+                  />
+              </button>
+              <div className="text-center mt-10"><h4 className="font-w-400 leading-20">Осеннее</h4></div>
             </div>
-            <div className=" bg-background/20 backdrop-blur-4 br-36 p-15 w-140 p-10">
-              <div className="bg-gradient-brand size-80 br-12 m-auto"></div>
-              <div className="line-clamp-2 text-center mt-10"><h4 className="font-w-400 leading-20">Курс на звёзды</h4><p className="text-gray-400 font-12">Твой путь в бескрайний космос</p></div>
+            <div className=" bg-background/20 backdrop-blur-4 br-16 p-15 w-140 shadow-7">
+              <button type="button" className="flex items-center justify-center bg-gradient-accent size-80 br-12 m-auto transition-[opacity, scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95">
+                <PlaySVG
+                    width={30}
+                    height={30}
+                    aria-hidden="true"
+                    className="fill-foreground"
+                  />
+              </button>
+              <div className="text-center mt-10"><h4 className="font-w-400 leading-20">Настроение</h4></div>
             </div>
           </div>
         </div>
