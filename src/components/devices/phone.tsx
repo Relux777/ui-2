@@ -1,28 +1,22 @@
-
 "use client";
 
-import { useEffect, useState, type PointerEvent  } from "react";
+import { type PointerEvent, useEffect, useState } from "react";
 
 import BatterySVG from "@/assets/svg/filled/battery.svg";
 import FastForwardSVG from "@/assets/svg/filled/fast-forward.svg";
 import PauseSVG from "@/assets/svg/filled/pause.svg";
+import PlaySVG from "@/assets/svg/filled/play.svg";
 import RewindSVG from "@/assets/svg/filled/rewind.svg";
 import WifiSVG from "@/assets/svg/filled/wifi.svg";
-import PlaySVG from "@/assets/svg/filled/play.svg";
 
 export default function PhoneSectionComponent() {
   const [islandOpen, setIslandOpen] = useState(false);
 
   // Нажатие за пределами Dynamic Island закрывает её.
-  const handleScreenPointerDown = (
-    event: PointerEvent<HTMLDivElement>,
-  ) => {
+  const handleScreenPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target;
 
-    if (
-      target instanceof Element &&
-      target.closest("[data-dynamic-island]")
-    ) {
+    if (target instanceof Element && target.closest("[data-dynamic-island]")) {
       return;
     }
 
@@ -31,72 +25,83 @@ export default function PhoneSectionComponent() {
 
   const [currentTime, setCurrentTime] = useState("--:--");
 
-useEffect(() => {
-  let timeoutId: ReturnType<typeof setTimeout>;
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
 
-  const updateTime = () => {
-    const now = new Date();
+    const updateTime = () => {
+      const now = new Date();
 
-    setCurrentTime(
-      new Intl.DateTimeFormat("ru-RU", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-      }).format(now),
-    );
+      setCurrentTime(
+        new Intl.DateTimeFormat("ru-RU", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        }).format(now),
+      );
 
-    // Следующее обновление точно в начале новой минуты
-    const msUntilNextMinute =
-      (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
+      // Следующее обновление точно в начале новой минуты
+      const msUntilNextMinute =
+        (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
 
-    timeoutId = setTimeout(updateTime, msUntilNextMinute);
-  };
+      timeoutId = setTimeout(updateTime, msUntilNextMinute);
+    };
 
-  updateTime();
+    updateTime();
 
-  return () => clearTimeout(timeoutId);
-}, []);
+    return () => clearTimeout(timeoutId);
+  }, []);
 
   return (
-    <div className={[
-      "relative isolate",
-      "h-680 w-346 br-72 p-4",
-      "bg-[linear-gradient(180deg,#5f5f66_0%,#2e2e33_45%,#4b4b52_55%,#1c1c20_100%)] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.55)]",
-      "border-3",
-    ].join(" ")}>
-
+    <div
+      className={[
+        "relative isolate",
+        "h-680 w-346 br-72 p-4",
+        "bg-[linear-gradient(180deg,#5f5f66_0%,#2e2e33_45%,#4b4b52_55%,#1c1c20_100%)] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.55)]",
+        "border-3",
+      ].join(" ")}
+    >
       {/* Кнопки корпуса */}
       <div>
-        <div className={[
-          "absolute",
-          "top-110 w-2.5 h-30 -left-5 br-[4px_0_0_4px]",
-          "bg-gradient-dark",
-        ].join(" ")} />
+        <div
+          className={[
+            "absolute",
+            "top-110 w-2.5 h-30 -left-5 br-[4px_0_0_4px]",
+            "bg-gradient-dark",
+          ].join(" ")}
+        />
 
-        <div className={[
-          "absolute",
-          "top-160 w-2.5 h-45 -left-5 br-[4px_0_0_4px]",
-          "bg-gradient-dark",
-        ].join(" ")} />
+        <div
+          className={[
+            "absolute",
+            "top-160 w-2.5 h-45 -left-5 br-[4px_0_0_4px]",
+            "bg-gradient-dark",
+          ].join(" ")}
+        />
 
-        <div className={[
-          "absolute",
-          "top-225 w-2.5 h-45 -left-5 br-[4px_0_0_4px]",
-          "bg-gradient-dark",
-        ].join(" ")} />
+        <div
+          className={[
+            "absolute",
+            "top-225 w-2.5 h-45 -left-5 br-[4px_0_0_4px]",
+            "bg-gradient-dark",
+          ].join(" ")}
+        />
 
-        <div className={[
-          "absolute",
-          "top-120 w-2.5 h-60 -right-5 br-[0_4px_4px_0]",
-          "bg-gradient-dark",
-        ].join(" ")} />
+        <div
+          className={[
+            "absolute",
+            "top-120 w-2.5 h-60 -right-5 br-[0_4px_4px_0]",
+            "bg-gradient-dark",
+          ].join(" ")}
+        />
 
-        <div className={[
-          "absolute",
-          "bottom-20 w-50 h-4 left-1/2 -translate-x-1/2 br-full z-1",
-          "bg-foreground-muted",
-        ].join(" ")} />
-        
+        <div
+          className={[
+            "absolute",
+            "bottom-20 w-50 h-4 left-1/2 -translate-x-1/2 br-full z-1",
+            "bg-foreground-muted",
+          ].join(" ")}
+        />
+
         <div
           aria-hidden="true"
           className="absolute inset-0 z-0 overflow-hidden br-66 bg-black pointer-events-none m-4 z-1 [transform:translateZ(0)]"
@@ -173,22 +178,22 @@ useEffect(() => {
           "bg-background ",
         ].join(" ")}
       >
-
         {/* Шапка */}
-        <header className={[
-          "relative isolate sticky z-30",
-          "top-[calc(0px+env(safe-area-inset-top))]",
-          "flex justify-between items-center",
-          "h-60 px-50",
+        <header
+          className={[
+            "relative isolate sticky z-30",
+            "top-[calc(0px+env(safe-area-inset-top))]",
+            "flex justify-between items-center",
+            "h-60 px-50",
 
-          // Световой градиент
-          "before:absolute before:inset-x-0 before:top-0",
-          "before:h-90 before:-z-1",
-          "before:pointer-events-none",
-          "before:bg-[linear-gradient(to_bottom,var(--background)_0%,color-mix(in_oklab,var(--background)_60%,transparent)_50%,transparent_100%)]",
-          "before:opacity-100",
-        ].join(" ")}>
-
+            // Световой градиент
+            "before:absolute before:inset-x-0 before:top-0",
+            "before:h-90 before:-z-1",
+            "before:pointer-events-none",
+            "before:bg-[linear-gradient(to_bottom,var(--background)_0%,color-mix(in_oklab,var(--background)_60%,transparent)_50%,transparent_100%)]",
+            "before:opacity-100",
+          ].join(" ")}
+        >
           <b>{currentTime}</b>
 
           {/* DYNAMIC ISLAND */}
@@ -205,7 +210,6 @@ useEffect(() => {
               // Раскрытие самой оболочки
               "transition-[width,height,border-radius,padding,gap] duration-300 ease-out",
 
-              
               "data-open:w-3/4",
               "data-open:h-144",
               "data-open:br-36",
@@ -215,7 +219,6 @@ useEffect(() => {
               "motion-reduce:transition-none",
             ].join(" ")}
           >
-
             {/* Кнопка открытия и закрытия */}
             <button
               type="button"
@@ -235,47 +238,48 @@ useEffect(() => {
               id="dynamic-island-content"
               className="relative z-20 flex flex-col gap-0 pointer-events-none"
             >
-
               {/* Обложка и название */}
-              <div className={[
-                "flex items-center gap-10",
-                "transition-[padding] duration-300 ease-out",
-                "group-[[data-open]]:pt-20",
-                "motion-reduce:transition-none",
-              ].join(" ")}>
-
-                {/* Обложка */}
-                <div className={[
-                  "bg-gradient-brand size-20 br-36 shrink-0",
-                  "transition-[width,height,border-radius] duration-300 ease-out",
-                  "group-[[data-open]]:size-40",
-                  "group-[[data-open]]:br-16",
+              <div
+                className={[
+                  "flex items-center gap-10",
+                  "transition-[padding] duration-300 ease-out",
+                  "group-[[data-open]]:pt-20",
                   "motion-reduce:transition-none",
-                ].join(" ")} />
+                ].join(" ")}
+              >
+                {/* Обложка */}
+                <div
+                  className={[
+                    "bg-gradient-brand size-20 br-36 shrink-0",
+                    "transition-[width,height,border-radius] duration-300 ease-out",
+                    "group-[[data-open]]:size-40",
+                    "group-[[data-open]]:br-16",
+                    "motion-reduce:transition-none",
+                  ].join(" ")}
+                />
 
                 {/* Название */}
-                <div className={[
-                  "w-0 min-w-0 h-0 shrink-0",
-                  "overflow-hidden whitespace-nowrap opacity-0",
-                  "transition-[width,opacity,height] duration-300 ease-out",
+                <div
+                  className={[
+                    "w-0 min-w-0 h-0 shrink-0",
+                    "overflow-hidden whitespace-nowrap opacity-0",
+                    "transition-[width,opacity,height] duration-300 ease-out",
 
-                  "group-[[data-open]]:w-190",
-                  "group-[[data-open]]:opacity-100",
-                  "group-[[data-open]]:h-36",
+                    "group-[[data-open]]:w-190",
+                    "group-[[data-open]]:opacity-100",
+                    "group-[[data-open]]:h-36",
 
-                  "motion-reduce:transition-none",
-                ].join(" ")}>
+                    "motion-reduce:transition-none",
+                  ].join(" ")}
+                >
                   <div className="w-190">
-                    <h4 className="font-w-400 leading-20">
-                      Курс на звёзды
-                    </h4>
+                    <h4 className="font-w-400 leading-20">Курс на звёзды</h4>
 
                     <p className="text-gray-400 font-12">
                       Твой путь в бескрайний космос
                     </p>
                   </div>
                 </div>
-
               </div>
 
               {/* Таймер и прогресс */}
@@ -293,7 +297,6 @@ useEffect(() => {
                   "motion-reduce:transition-none",
                 ].join(" ")}
               >
-
                 <span className="font-12 text-foreground-muted shrink-0 tabular-nums">
                   2:40
                 </span>
@@ -315,7 +318,6 @@ useEffect(() => {
                 <span className="font-12 text-foreground-muted shrink-0 tabular-nums">
                   -0:51
                 </span>
-
               </div>
 
               {/* Кнопки управления музыкой */}
@@ -335,7 +337,6 @@ useEffect(() => {
                   "motion-reduce:transition-none",
                 ].join(" ")}
               >
-
                 <button
                   type="button"
                   aria-label="Предыдущий трек"
@@ -374,14 +375,11 @@ useEffect(() => {
                     className="fill-foreground"
                   />
                 </button>
-
               </div>
-
             </div>
 
             {/* Камера и зелёный индикатор */}
             <div className="absolute left-1/2 top-10 flex items-center gap-10 pointer-events-none z-30">
-
               <div className="w-5 h-5 bg-green-500 shadow-[0_0_5px_rgba(34,197,94,1),0_0_15px_rgba(34,197,94,0.6)] br-full" />
 
               <div className="relative bg-[#020202] size-15 br-full shadow-[inset_1px_1px_2px_rgba(255,255,255,0.05)]">
@@ -389,9 +387,7 @@ useEffect(() => {
 
                 <div className="absolute top-7 left-7 size-10 br-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.15)_0%,transparent_50%)]" />
               </div>
-
             </div>
-
           </div>
 
           {/* Wi-Fi и батарея */}
@@ -410,52 +406,70 @@ useEffect(() => {
               className="fill-foreground"
             />
           </div>
-
         </header>
 
         {/* Контент экрана */}
-        <div className="relative z-2 p-20 h-900 ">
+        <div className="relative z-2 p-20 ">
           <div className="flex items-center justify-between mb-7">
             <h3 className="font-w-400">Подборка музыки</h3>
-            <button className="h-34 px-15 br-36 transition-[background, scale] duration-200 ease-out hover:bg-background/10 active:bg-background/20 active:scale-95" type="button">Все</button>
+            <button
+              className="h-34 px-15 br-36 transition-[background,scale] duration-200 ease-out hover:bg-background/10 active:bg-background/20 active:scale-95"
+              type="button"
+            >
+              Все
+            </button>
           </div>
           <div className="flex gap-20 overflow-y-auto scrollbar-none ">
             <div className=" bg-background/20 backdrop-blur-4 br-16 p-15 w-140 shadow-7">
-              <button type="button" className="flex items-center justify-center bg-gradient-brand size-80 br-12 m-auto transition-[opacity, scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95">
+              <button
+                type="button"
+                className="flex items-center justify-center bg-gradient-brand size-80 br-12 m-auto transition-[opacity,scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95"
+              >
                 <PauseSVG
-                    width={30}
-                    height={30}
-                    aria-hidden="true"
-                    className="fill-foreground"
-                  />
+                  width={30}
+                  height={30}
+                  aria-hidden="true"
+                  className="fill-foreground"
+                />
               </button>
-              <div className="text-center mt-10"><h4 className="font-w-400 leading-20">Любимое</h4></div>
+              <div className="text-center mt-10">
+                <h4 className="font-w-400 leading-20">Любимое</h4>
+              </div>
             </div>
             <div className=" bg-background/20 backdrop-blur-4 br-16 p-15 w-140 shadow-7">
-              <button type="button" className="flex items-center justify-center bg-[linear-gradient(135deg,#f3e2ad_0%,#c9a44c_35%,#fff4cf_50%,#b88f36_68%,#e8d59a_100%)] size-80 br-12 m-auto transition-[opacity, scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95">
+              <button
+                type="button"
+                className="flex items-center justify-center bg-[linear-gradient(135deg,#f3e2ad_0%,#c9a44c_35%,#fff4cf_50%,#b88f36_68%,#e8d59a_100%)] size-80 br-12 m-auto transition-[opacity,scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95"
+              >
                 <PlaySVG
-                    width={30}
-                    height={30}
-                    aria-hidden="true"
-                    className="fill-foreground"
-                  />
+                  width={30}
+                  height={30}
+                  aria-hidden="true"
+                  className="fill-foreground"
+                />
               </button>
-              <div className="text-center mt-10"><h4 className="font-w-400 leading-20">Осеннее</h4></div>
+              <div className="text-center mt-10">
+                <h4 className="font-w-400 leading-20">Осеннее</h4>
+              </div>
             </div>
             <div className=" bg-background/20 backdrop-blur-4 br-16 p-15 w-140 shadow-7">
-              <button type="button" className="flex items-center justify-center bg-gradient-accent size-80 br-12 m-auto transition-[opacity, scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95">
+              <button
+                type="button"
+                className="flex items-center justify-center bg-gradient-accent size-80 br-12 m-auto transition-[opacity,scale] duration-200 ease-out hover:opacity-80 active:opacity-80 active:scale-95"
+              >
                 <PlaySVG
-                    width={30}
-                    height={30}
-                    aria-hidden="true"
-                    className="fill-foreground"
-                  />
+                  width={30}
+                  height={30}
+                  aria-hidden="true"
+                  className="fill-foreground"
+                />
               </button>
-              <div className="text-center mt-10"><h4 className="font-w-400 leading-20">Настроение</h4></div>
+              <div className="text-center mt-10">
+                <h4 className="font-w-400 leading-20">Настроение</h4>
+              </div>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );

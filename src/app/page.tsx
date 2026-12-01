@@ -7,11 +7,9 @@ import AdvantagesPhoto4 from "@/assets/img/optimization_icon.png";
 import AdvantagesPhoto2 from "@/assets/img/token_icons.png";
 import AdvantagesPhoto5 from "@/assets/img/typography_icon.png";
 import ChevronRightSVG from "@/assets/svg/chevron-right.svg";
-
+import PhoneSection from "@/components/devices/phone";
 import { Content1 } from "@/components/ui/Modal/content/content_1";
 import { ModalTrigger } from "@/components/ui/Modal/trigger";
-
-import PhoneSection from "@/components/devices/phone";
 
 import OTPInput from "@/components/ui/OTPinput";
 import { Spotlight } from "@/components/ui/Spotlight";
@@ -20,7 +18,7 @@ import { ThemeToggleComponent } from "@/components/ui/ThemeToggle";
 export default function Home() {
   return (
     <main>
-      <section className="max-sm:min-h-[calc(100dvh_-_60px)] flex items-center max-sm:pb-80 sm:min-h-[calc(100dvh_-_360px)]">
+      <section className="min-h-[calc(100dvh_-_60px)] flex items-center pb-80">
         <div className="container text-center">
           <div
             className={[
@@ -83,7 +81,6 @@ export default function Home() {
         <div className="container mb-40">
           <div className="flex gap-40 items-start">
             <PhoneSection />
-            
           </div>
         </div>
       </section>
@@ -185,7 +182,7 @@ export default function Home() {
               </p>
               <button
                 type="button"
-                className="bg-background shadow-8 border-solid p-10 br-full transition-[scale, opacity] duration-200 ease-out hover:opacity-80 active:scale-95 "
+                className="bg-background shadow-8 border-solid p-10 br-full transition-[scale,opacity] duration-200 ease-out hover:opacity-80 active:scale-95 "
               >
                 Перейти к компонентам
               </button>

@@ -384,9 +384,6 @@
   .h-8 {
     height: 8px;
   }
-  .h-900 {
-    height: 900px;
-  }
   .h-\[calc\(100px\+env\(safe-area-inset-bottom\)\)\] {
     height: calc(100px + env(safe-area-inset-bottom));
   }
@@ -395,6 +392,9 @@
   }
   .min-h-0 {
     min-height: 0;
+  }
+  .min-h-\[calc\(100dvh_-_60px\)\] {
+    min-height: calc(100dvh - 60px);
   }
   .max-h-\[inherit\] {
     max-height: inherit;
@@ -784,6 +784,9 @@
   .pb-20 {
     padding-bottom: 20px;
   }
+  .pb-80 {
+    padding-bottom: 80px;
+  }
   .text-center {
     text-align: center;
   }
@@ -945,6 +948,11 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
+  .transition-\[background-color\,opacity\,scale\,width\] {
+    transition-property: background-color,opacity,scale,width;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
   .transition-\[background-position\,color\] {
     transition-property: background-position,color;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -975,6 +983,11 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
+  .transition-\[opacity\,scale\,width\,height\] {
+    transition-property: opacity,scale,width,height;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
   .transition-\[opacity\,scale\,width\] {
     transition-property: opacity,scale,width;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -992,6 +1005,11 @@
   }
   .transition-\[padding\] {
     transition-property: padding;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .transition-\[scale\,opacity\] {
+    transition-property: scale,opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
@@ -1337,14 +1355,8 @@
     .max-sm\:w-44 {
       width: 44px;
     }
-    .max-sm\:min-h-\[calc\(100dvh_-_60px\)\] {
-      min-height: calc(100dvh - 60px);
-    }
     .max-sm\:bg-background\/50 {
       background-color: color-mix(in oklab, var(--background) 50%, transparent);
-    }
-    .max-sm\:pb-80 {
-      padding-bottom: 80px;
     }
     .max-sm\:text-center {
       text-align: center;
@@ -1382,9 +1394,6 @@
   @media (width >= 620px) {
     .sm\:hidden {
       display: none;
-    }
-    .sm\:min-h-\[calc\(100dvh_-_360px\)\] {
-      min-height: calc(100dvh - 360px);
     }
     .sm\:col-6 {
       flex: 0 0 auto;
