@@ -314,6 +314,51 @@
         }
       }
     }
+
+    &[data-closing] {
+      --sheet-drag: 1;
+    }
+
+    &[data-closing][data-close="fade"] {
+      translate: 0 0;
+      opacity: 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="center"] {
+      translate: 0 24px;
+      opacity: 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="right"] {
+      translate: calc(100% + 16px) 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="left"] {
+      translate: calc(-100% - 16px) 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="bottom"] {
+      translate: 0 100%;
+    }
+
+    @include down(sm) {
+      &[data-closing][data-close="slide"][data-phone="center"] {
+        translate: 0 24px;
+        opacity: 0;
+      }
+
+      &[data-closing][data-close="slide"][data-phone="right"] {
+        translate: calc(100% + 16px) 0;
+      }
+
+      &[data-closing][data-close="slide"][data-phone="left"] {
+        translate: calc(-100% - 16px) 0;
+      }
+
+      &[data-closing][data-close="slide"][data-phone="bottom"] {
+        translate: 0 100%;
+      }
+    }
   }
 
   html:has(.sheet[open], .modal[open]:not([data-inline])) {

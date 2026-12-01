@@ -154,36 +154,90 @@ export function Modal({
   }, []);
 
   const close = useCallback(() => {
-    clearExit();
     downOnBackdrop.current = false;
 
     if (inline) {
+      clearExit();
       setInlineOpen(false);
       return;
     }
 
     const dialog = dialogRef.current;
+    if (!dialog || !dialog.open || dialog.dataset.closing) return;
+
+    clearExit();
     resetMotionStyles(dialog);
-    if (dialog) {
-      delete dialog.dataset.swipeExit;
+    delete dialog.dataset.swipeExit;
+
+    if (
+      closeMode === "none" ||
+      window.matchMedia(REDUCED_MOTION_QUERY).matches
+    ) {
+      dialog.style.transition = "none";
       dialog.close();
+      return;
     }
-  }, [clearExit, inline, resetMotionStyles]);
+
+    // Оставляем dialog в верхнем слое до конца анимации: Safari иначе
+    // может сразу убрать его после вызова close().
+    dialog.dataset.closing = "";
+    dialog.style.setProperty("--sheet-drag", "1");
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearExit();
+      dialog.style.transition = "none";
+      dialog.close();
+    };
+
+    const onEnd = (event: TransitionEvent) => {
+      if (
+        closeMode === "slide" &&
+        event.target === dialog &&
+        event.propertyName === "translate"
+      ) {
+        finish();
+      }
+    };
+
+    if (closeMode === "slide") {
+      exitEnd.current = onEnd;
+      dialog.addEventListener("transitionend", onEnd);
+    }
+
+    exitTimer.current = window.setTimeout(
+      finish,
+      closeMode === "fade" ? 400 : 650,
+    );
+  }, [clearExit, closeMode, inline, resetMotionStyles]);
 
   useImperativeHandle(
     ref,
     () => ({
       open() {
         if (inline) {
+          clearExit();
           setInlineOpen(true);
           return;
         }
 
         const dialog = dialogRef.current;
-        if (!dialog || dialog.open) return;
+        if (!dialog) return;
+
+        if (dialog.open) {
+          if (!dialog.dataset.closing) return;
+          clearExit();
+          resetMotionStyles(dialog);
+          delete dialog.dataset.closing;
+          delete dialog.dataset.swipeExit;
+          return;
+        }
 
         clearExit();
         resetMotionStyles(dialog);
+        delete dialog.dataset.closing;
         delete dialog.dataset.swipeExit;
         dialog.showModal();
       },
@@ -386,11 +440,9 @@ export function Modal({
         open={inline ? inlineOpen || undefined : undefined}
         style={dialogStyle}
         className={`modal ${className}`}
-        onCancel={() => {
-          clearExit();
-          downOnBackdrop.current = false;
-          delete dialogRef.current?.dataset.swipeExit;
-          resetMotionStyles();
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
         }}
         onPointerDown={(event) => {
           downOnBackdrop.current = event.target === event.currentTarget;
