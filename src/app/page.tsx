@@ -18,7 +18,7 @@ import { ThemeToggleComponent } from "@/components/ui/ThemeToggle";
 export default function Home() {
   return (
     <main>
-      <section className="min-h-[calc(100dvh_-_60px)] flex items-center pb-80">
+      <section className="min-h-[calc(100svh_-_60px)] flex items-center pb-80">
         <div className="container text-center">
           <div
             className={[

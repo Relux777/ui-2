@@ -393,8 +393,8 @@
   .min-h-0 {
     min-height: 0;
   }
-  .min-h-\[calc\(100dvh_-_60px\)\] {
-    min-height: calc(100dvh - 60px);
+  .min-h-\[calc\(100svh_-_60px\)\] {
+    min-height: calc(100svh - 60px);
   }
   .max-h-\[inherit\] {
     max-height: inherit;
