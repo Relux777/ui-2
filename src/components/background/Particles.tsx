@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -54,10 +53,7 @@ export default function Particles({
     // Безопасные настройки.
     const count = Math.min(
       200,
-      Math.max(
-        0,
-        Math.floor(Number.isFinite(quantity) ? quantity : 30),
-      ),
+      Math.max(0, Math.floor(Number.isFinite(quantity) ? quantity : 30)),
     );
 
     const safeStaticity = Math.max(
@@ -65,18 +61,11 @@ export default function Particles({
       Number.isFinite(staticity) ? staticity : 50,
     );
 
-    const safeEase = Math.max(
-      1,
-      Number.isFinite(ease) ? ease : 50,
-    );
+    const safeEase = Math.max(1, Number.isFinite(ease) ? ease : 50);
 
-    const motionQuery = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const mouseQuery = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    );
+    const mouseQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
 
     // Размеры canvas в CSS-пикселях.
     let width = 0;
@@ -107,9 +96,7 @@ export default function Particles({
 
       alpha: 0,
 
-      targetAlpha: Number(
-        (Math.random() * 0.6 + 0.1).toFixed(1),
-      ),
+      targetAlpha: Number((Math.random() * 0.6 + 0.1).toFixed(1)),
 
       dx: (Math.random() - 0.5) * 0.2,
       dy: (Math.random() - 0.5) * 0.2,
@@ -137,8 +124,7 @@ export default function Particles({
           Math.PI * 2,
         );
 
-        ctx.fillStyle =
-          `rgba(${FIXED_COLOR}, ${circle.alpha})`;
+        ctx.fillStyle = `rgba(${FIXED_COLOR}, ${circle.alpha})`;
 
         ctx.fill();
       }
@@ -151,26 +137,16 @@ export default function Particles({
     const resize = () => {
       const rect = container.getBoundingClientRect();
 
-      const nextWidth = Math.max(
-        0,
-        Math.round(rect.width),
-      );
+      const nextWidth = Math.max(0, Math.round(rect.width));
 
-      const nextHeight = Math.max(
-        0,
-        Math.round(rect.height),
-      );
+      const nextHeight = Math.max(0, Math.round(rect.height));
 
       const nextDpr = Math.min(
         Math.max(window.devicePixelRatio || 1, 1),
         MAX_DPR,
       );
 
-      if (
-        width === nextWidth &&
-        height === nextHeight &&
-        dpr === nextDpr
-      ) {
+      if (width === nextWidth && height === nextHeight && dpr === nextDpr) {
         return;
       }
 
@@ -186,20 +162,10 @@ export default function Particles({
 
       // Полностью устанавливаем transform.
       // Это исключает накопление scale после resize.
-      ctx.setTransform(
-        dpr,
-        0,
-        0,
-        dpr,
-        0,
-        0,
-      );
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // При изменении размера создаём частицы заново.
-      circles = Array.from(
-        { length: count },
-        createCircle,
-      );
+      circles = Array.from({ length: count }, createCircle);
 
       // При reduced-motion показываем неподвижный фон.
       if (motionQuery.matches) {
@@ -218,12 +184,7 @@ export default function Particles({
     const animate = (time: number) => {
       animationFrame = 0;
 
-      if (
-        document.hidden ||
-        motionQuery.matches ||
-        width <= 0 ||
-        height <= 0
-      ) {
+      if (document.hidden || motionQuery.matches || width <= 0 || height <= 0) {
         return;
       }
 
@@ -234,58 +195,37 @@ export default function Particles({
       const dt =
         previousTime === 0
           ? 1
-          : Math.min(
-              Math.max(
-                (time - previousTime) / FRAME_DURATION,
-                0,
-              ),
-              2.5,
-            );
+          : Math.min(Math.max((time - previousTime) / FRAME_DURATION, 0), 2.5);
 
       previousTime = time;
 
       // Плавность притяжения к курсору.
-      const follow =
-        1 - Math.pow(1 - 1 / safeEase, dt);
+      const follow = 1 - (1 - 1 / safeEase) ** dt;
 
       for (let i = circles.length - 1; i >= 0; i--) {
         const circle = circles[i];
 
-        const x =
-          circle.x + circle.translateX;
+        const x = circle.x + circle.translateX;
 
-        const y =
-          circle.y + circle.translateY;
+        const y = circle.y + circle.translateY;
 
         const left = x - circle.size;
         const right = width - x - circle.size;
         const top = y - circle.size;
         const bottom = height - y - circle.size;
 
-        const closestEdge = Math.min(
-          left,
-          right,
-          top,
-          bottom,
-        );
+        const closestEdge = Math.min(left, right, top, bottom);
 
         // Затухание частиц у границ canvas.
         const edgeFade = Math.min(
           1,
-          Math.max(
-            0,
-            closestEdge / EDGE_FADE_DISTANCE,
-          ),
+          Math.max(0, closestEdge / EDGE_FADE_DISTANCE),
         );
 
         if (edgeFade >= 1) {
-          circle.alpha = Math.min(
-            circle.alpha + 0.02 * dt,
-            circle.targetAlpha,
-          );
+          circle.alpha = Math.min(circle.alpha + 0.02 * dt, circle.targetAlpha);
         } else {
-          circle.alpha =
-            circle.targetAlpha * edgeFade;
+          circle.alpha = circle.targetAlpha * edgeFade;
         }
 
         // Независимое от FPS движение.
@@ -293,17 +233,13 @@ export default function Particles({
         circle.y += circle.dy * dt;
 
         // Притяжение к курсору.
-        const targetX =
-          mouseX * (circle.magnetism / safeStaticity);
+        const targetX = mouseX * (circle.magnetism / safeStaticity);
 
-        const targetY =
-          mouseY * (circle.magnetism / safeStaticity);
+        const targetY = mouseY * (circle.magnetism / safeStaticity);
 
-        circle.translateX +=
-          (targetX - circle.translateX) * follow;
+        circle.translateX += (targetX - circle.translateX) * follow;
 
-        circle.translateY +=
-          (targetY - circle.translateY) * follow;
+        circle.translateY += (targetY - circle.translateY) * follow;
 
         // Создаём новую частицу, если старая вышла за экран.
         if (
@@ -318,8 +254,7 @@ export default function Particles({
 
       draw();
 
-      animationFrame =
-        window.requestAnimationFrame(animate);
+      animationFrame = window.requestAnimationFrame(animate);
     };
 
     // ─────────────────────────────────────────────────────────
@@ -339,8 +274,7 @@ export default function Particles({
 
       previousTime = 0;
 
-      animationFrame =
-        window.requestAnimationFrame(animate);
+      animationFrame = window.requestAnimationFrame(animate);
     };
 
     const stop = () => {
@@ -356,18 +290,14 @@ export default function Particles({
     // MOUSE INTERACTION
     // ─────────────────────────────────────────────────────────
 
-    const handlePointerMove = (
-      event: PointerEvent,
-    ) => {
+    const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
 
       const rect = canvas.getBoundingClientRect();
 
-      const x =
-        event.clientX - rect.left - width / 2;
+      const x = event.clientX - rect.left - width / 2;
 
-      const y =
-        event.clientY - rect.top - height / 2;
+      const y = event.clientY - rect.top - height / 2;
 
       const inside =
         x >= -width / 2 &&
@@ -430,22 +360,14 @@ export default function Particles({
       passive: true,
     });
 
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange,
-    );
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    motionQuery.addEventListener(
-      "change",
-      handleMotionChange,
-    );
+    motionQuery.addEventListener("change", handleMotionChange);
 
     if (mouseQuery.matches) {
-      window.addEventListener(
-        "pointermove",
-        handlePointerMove,
-        { passive: true },
-      );
+      window.addEventListener("pointermove", handlePointerMove, {
+        passive: true,
+      });
     }
 
     if (!motionQuery.matches) {
@@ -463,31 +385,18 @@ export default function Particles({
 
       window.removeEventListener("resize", resize);
 
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange,
-      );
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
-      motionQuery.removeEventListener(
-        "change",
-        handleMotionChange,
-      );
+      motionQuery.removeEventListener("change", handleMotionChange);
 
-      window.removeEventListener(
-        "pointermove",
-        handlePointerMove,
-      );
+      window.removeEventListener("pointermove", handlePointerMove);
 
       circles = [];
     };
   }, [quantity, staticity, ease]);
 
   return (
-    <div
-      ref={containerRef}
-      className={className}
-      aria-hidden="true"
-    >
+    <div ref={containerRef} className={className} aria-hidden="true">
       <canvas
         ref={canvasRef}
         style={{

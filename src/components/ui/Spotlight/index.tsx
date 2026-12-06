@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -85,10 +84,6 @@ export function Spotlight({ className = "" }: { className?: string }) {
   }, []);
 
   return (
-    <span
-      ref={ref}
-      className={`spotlight ${className}`}
-      aria-hidden="true"
-    />
+    <span ref={ref} className={`spotlight ${className}`} aria-hidden="true" />
   );
 }

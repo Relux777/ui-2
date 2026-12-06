@@ -1,10 +1,9 @@
+"use client";
 
-'use client';
+import { useEffect, useId, useRef, useState } from "react";
 
-import { useEffect, useId, useRef, useState } from 'react';
-
-import SearchSVG from '@/assets/svg/search.svg';
-import XSVG from '@/assets/svg/x.svg';
+import SearchSVG from "@/assets/svg/search.svg";
+import XSVG from "@/assets/svg/x.svg";
 
 export default function SearchComponent() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,27 +18,24 @@ export default function SearchComponent() {
     const html = document.documentElement;
 
     if (!isOpen) {
-      html.removeAttribute('data-search');
+      html.removeAttribute("data-search");
       return;
     }
 
-    html.setAttribute('data-search', '');
+    html.setAttribute("data-search", "");
 
     inputRef.current?.focus({ preventScroll: true });
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
 
-      if (
-        target instanceof Node &&
-        !formRef.current?.contains(target)
-      ) {
+      if (target instanceof Node && !formRef.current?.contains(target)) {
         setIsOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) {
+      if (event.key !== "Escape" || event.defaultPrevented) {
         return;
       }
 
@@ -49,14 +45,14 @@ export default function SearchComponent() {
       searchRef.current?.focus({ preventScroll: true });
     };
 
-    document.addEventListener('pointerdown', handlePointerDown, true);
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      html.removeAttribute('data-search');
+      html.removeAttribute("data-search");
 
-      document.removeEventListener('pointerdown', handlePointerDown, true);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
 
@@ -80,16 +76,14 @@ export default function SearchComponent() {
       aria-label="Поиск по сайту"
       onSubmit={(event) => event.preventDefault()}
       className={[
-        'flex items-center shrink-0',
-        'br-full h-36 overflow-hidden',
-        
-        'transition-[width,background-color]',
-        'duration-200 ease-out',
-        'motion-reduce:transition-none',
-        isOpen
-          ? 'w-240 max-sm:w-240 bg-foreground/5'
-          : 'w-36 bg-transparent',
-      ].join(' ')}
+        "flex items-center shrink-0",
+        "br-full h-36 overflow-hidden",
+
+        "transition-[width,background-color]",
+        "duration-200 ease-out",
+        "motion-reduce:transition-none",
+        isOpen ? "w-240 max-sm:w-240 bg-foreground/5" : "w-36 bg-transparent",
+      ].join(" ")}
     >
       <button
         ref={searchRef}
@@ -99,35 +93,31 @@ export default function SearchComponent() {
         aria-controls={contentId}
         onClick={handleSearchClick}
         className={[
-          'grid place-items-center shrink-0',
-          'size-36 br-full',
-          'text-foreground opacity-80',
-          'transition-[opacity,background-color,scale]',
-          'duration-200 ease-out',
-          'hover:opacity-100 active:scale-92',
-          'focus-visible:outline-2',
-          'focus-visible:outline-blue-500',
-          'focus-visible:outline-offset-[-3px]',
-        ].join(' ')}
+          "grid place-items-center shrink-0",
+          "size-36 br-full",
+          "text-foreground opacity-80",
+          "transition-[opacity,background-color,scale]",
+          "duration-200 ease-out",
+          "hover:opacity-100 active:scale-92",
+          "focus-visible:outline-2",
+          "focus-visible:outline-blue-500",
+          "focus-visible:outline-offset-[-3px]",
+        ].join(" ")}
       >
-        <SearchSVG
-          width={20}
-          height={20}
-          aria-hidden="true"
-        />
+        <SearchSVG width={20} height={20} aria-hidden="true" />
       </button>
 
       <div
         id={contentId}
         inert={!isOpen}
         className={[
-          'flex flex-1 min-w-0 h-full items-center',
-          'overflow-hidden',
-          'transition-opacity duration-200',
+          "flex flex-1 min-w-0 h-full items-center",
+          "overflow-hidden",
+          "transition-opacity duration-200",
           isOpen
-            ? 'visible opacity-100 pointer-events-auto'
-            : 'invisible opacity-0 pointer-events-none',
-        ].join(' ')}
+            ? "visible opacity-100 pointer-events-auto"
+            : "invisible opacity-0 pointer-events-none",
+        ].join(" ")}
       >
         <input
           ref={inputRef}
@@ -138,13 +128,13 @@ export default function SearchComponent() {
           placeholder="Поиск..."
           aria-label="Поисковый запрос"
           className={[
-            'flex-1 min-w-0 w-full h-36',
-            'outline-none bg-transparent',
-            'font-14 caret-blue-500',
-            'touch:text-[16px]',
-            '[&::-webkit-search-cancel-button]:hidden',
-            'placeholder:text-foreground-subtle',
-          ].join(' ')}
+            "flex-1 min-w-0 w-full h-36",
+            "outline-none bg-transparent",
+            "font-14 caret-blue-500",
+            "touch:text-[16px]",
+            "[&::-webkit-search-cancel-button]:hidden",
+            "placeholder:text-foreground-subtle",
+          ].join(" ")}
         />
 
         <button
@@ -153,21 +143,17 @@ export default function SearchComponent() {
           aria-label="Закрыть поиск"
           onClick={closeSearch}
           className={[
-            'grid place-items-center shrink-0',
-            'size-28 shadow-1 mr-4 br-full',
-            'text-foreground/70',
-            'transition-[color,scale] duration-200 ease-out',
-            'hover:text-foreground active:scale-92',
-            'focus-visible:outline-2',
-            'focus-visible:outline-blue-500',
-            'focus-visible:outline-offset-[-3px]',
-          ].join(' ')}
+            "grid place-items-center shrink-0",
+            "size-28 shadow-1 mr-4 br-full",
+            "text-foreground/70",
+            "transition-[color,scale] duration-200 ease-out",
+            "hover:text-foreground active:scale-92",
+            "focus-visible:outline-2",
+            "focus-visible:outline-blue-500",
+            "focus-visible:outline-offset-[-3px]",
+          ].join(" ")}
         >
-          <XSVG
-            width={16}
-            height={16}
-            aria-hidden="true"
-          />
+          <XSVG width={16} height={16} aria-hidden="true" />
         </button>
       </div>
     </form>

@@ -1,0 +1,11 @@
+# RenDit UI
+
+> Русскоязычный проект с React-компонентами, SCSS-дизайн-токенами и собственным генератором utility CSS.
+
+## Сайт
+- [Главная страница](https://ui-2-gamma.vercel.app/)
+
+## Исходный код и документация
+- [Репозиторий проекта](https://github.com/Relux777/ui-2)
+- [Руководство RenDit Code](https://github.com/Relux777/ui-2/blob/master/rendit-code/README.md)
+- [Расширение RenDit Code для VS Code](https://github.com/Relux777/ui-2/blob/master/rendit-code/vscode/README.md)

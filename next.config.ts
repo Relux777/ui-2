@@ -1,4 +1,3 @@
-
 import path from "node:path";
 import type { NextConfig } from "next";
 
@@ -68,8 +67,7 @@ const securityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value:
-      "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+    value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
 
   // HSTS исключительно для production.
@@ -110,13 +108,12 @@ const nextConfig: NextConfig = {
 
   // Sass.
   sassOptions: {
-    loadPaths: [
-      path.join(process.cwd(), "src/assets/scss"),
-    ],
+    loadPaths: [path.join(process.cwd(), "src/assets/scss")],
   },
 
   // SVGR / Turbopack.
   turbopack: {
+    root: process.cwd(),
     rules: {
       "*.svg": {
         loaders: [

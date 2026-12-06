@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useTheme } from "next-themes";
@@ -46,9 +45,7 @@ export function ThemeToggleComponent() {
   // Первоначальная и последующая синхронизация темы.
   useEffect(() => {
     if (!mounted) {
-      const initialMode = getStoredMode(
-        isMode(theme) ? theme : "system",
-      );
+      const initialMode = getStoredMode(isMode(theme) ? theme : "system");
 
       modeRef.current = initialMode;
       setMode(initialMode);
@@ -102,10 +99,7 @@ export function ThemeToggleComponent() {
           const to = index * thumb.offsetWidth;
 
           thumb.animate(
-            [
-              { translate: `${from}px 0px` },
-              { translate: `${to}px 0px` },
-            ],
+            [{ translate: `${from}px 0px` }, { translate: `${to}px 0px` }],
             {
               duration: DURATION,
               easing: EASING,

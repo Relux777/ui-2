@@ -14,6 +14,14 @@ import { ModalTrigger } from "@/components/ui/Modal/trigger";
 import OTPInput from "@/components/ui/OTPinput";
 import { Spotlight } from "@/components/ui/Spotlight";
 import { ThemeToggleComponent } from "@/components/ui/ThemeToggle";
+import { createPageMetadata } from "@/config/seo";
+
+export const metadata = createPageMetadata({
+  path: "/",
+  title: "RenDit UI — React-компоненты и SCSS-движок",
+  description:
+    "RenDit UI — система дизайн-токенов, готовые React-компоненты и собственный CSS-движок для создания адаптивных интерфейсов.",
+});
 
 export default function Home() {
   return (

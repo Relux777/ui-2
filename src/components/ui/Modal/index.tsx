@@ -10,7 +10,6 @@
 // inline используется только для превью внутри родительской рамки конструктора.
 // Содержимое закрывает окно через useModalClose().
 
-import  X  from "@/assets/svg/x.svg";
 import { usePathname } from "next/navigation";
 import {
   type CSSProperties,
@@ -26,6 +25,7 @@ import {
   useRef,
   useState,
 } from "react";
+import X from "@/assets/svg/x.svg";
 
 export type ModalHandle = { open: () => void; close: () => void };
 export type ModalPosition = "center" | "right" | "left" | "bottom";
@@ -124,7 +124,8 @@ export function Modal({
 
   const safeDim = clamp(dim, 0, 100, 80);
   const safeBlur = clamp(blur, 0, 64, 8);
-  const hasSubtitle = subtitle !== undefined && subtitle !== null && subtitle !== false;
+  const hasSubtitle =
+    subtitle !== undefined && subtitle !== null && subtitle !== false;
 
   const clearExit = useCallback(() => {
     const dialog = dialogRef.current;
@@ -399,9 +400,7 @@ export function Modal({
   } as CSSProperties;
 
   const inlineBackdropStyle: CSSProperties = {
-    ...(backdrop === "dim"
-      ? { backgroundColor: dimColor(safeDim, tone) }
-      : {}),
+    ...(backdrop === "dim" ? { backgroundColor: dimColor(safeDim, tone) } : {}),
     ...(backdrop === "blur"
       ? {
           backdropFilter: `blur(${safeBlur}px)`,

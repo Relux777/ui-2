@@ -381,9 +381,6 @@
   .h-7 {
     height: 7px;
   }
-  .h-8 {
-    height: 8px;
-  }
   .h-\[calc\(100px\+env\(safe-area-inset-bottom\)\)\] {
     height: calc(100px + env(safe-area-inset-bottom));
   }

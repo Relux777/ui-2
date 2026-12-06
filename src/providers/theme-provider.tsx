@@ -6,8 +6,8 @@ import { THEME_COLORS } from "@/config/theme";
 
 function useSuppressScriptTagWarning() {
   useEffect(() => {
-
-    if (typeof window === "undefined" || process.env.NODE_ENV === "production") return;
+    if (typeof window === "undefined" || process.env.NODE_ENV === "production")
+      return;
 
     const originalError = console.error;
 

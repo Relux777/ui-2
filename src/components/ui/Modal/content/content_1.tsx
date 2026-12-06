@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useModalClose } from "..";
@@ -15,8 +14,8 @@ export function Content1() {
   return (
     <div className="flex flex-col gap-16">
       <p className="font-14 text-foreground-muted leading-1.5">
-        Файл «Отчёт за июнь.pdf» будет удалён безвозвратно.
-        Это действие нельзя отменить.
+        Файл «Отчёт за июнь.pdf» будет удалён безвозвратно. Это действие нельзя
+        отменить.
       </p>
 
       <div className="flex items-center justify-end gap-8">
