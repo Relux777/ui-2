@@ -89,7 +89,7 @@ export default function NavBarComponent() {
       {/* место в конце страницы: иначе меню закрывало бы последний блок */}
       <div className="h-[calc(100px+env(safe-area-inset-bottom))] " />
       <div
-        className={`${styles.enter} fixed left-1/2 z-30 -translate-x-1/2 [inset-block-end:20px]`}
+        className={`${styles.enter} fixed left-1/2 z-30 -translate-x-1/2 [inset-block-end:15px]`}
       >
         <nav
           ref={barRef}
