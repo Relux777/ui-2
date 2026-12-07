@@ -170,6 +170,9 @@
   .mt-10 {
     margin-top: 10px;
   }
+  .mt-20 {
+    margin-top: 20px;
+  }
   .mr-4 {
     margin-right: 4px;
   }
@@ -323,6 +326,9 @@
   }
   .min-w-0 {
     min-width: 0;
+  }
+  .max-w-700 {
+    max-width: 700px;
   }
   .h-0 {
     height: 0;
@@ -768,6 +774,9 @@
   }
   .px-50 {
     padding-inline: 50px;
+  }
+  .py-80 {
+    padding-block: 80px;
   }
   .pt-18 {
     padding-top: 18px;

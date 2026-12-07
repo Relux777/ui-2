@@ -50,7 +50,7 @@ export default async function OpenGraphImage() {
               background: "#a78bfa",
             }}
           />
-          COMPONENT SYSTEM FOR REACT
+          ДИЗАЙН-СИСТЕМА ДЛЯ REACT
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

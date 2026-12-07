@@ -5,6 +5,8 @@ type PageMetadataOptions = {
   path: string;
   title: string;
   description: string;
+  image?: string;
+  imageAlt?: string;
   index?: boolean;
 };
 
@@ -12,10 +14,12 @@ export function createPageMetadata({
   path,
   title,
   description,
+  image = "/opengraph-image",
+  imageAlt = "RenDit UI — дизайн-система и CSS-движок для React",
   index = true,
 }: PageMetadataOptions): Metadata {
   const url = new URL(path, SITE_URL);
-  const image = new URL("/opengraph-image", SITE_URL);
+  const imageUrl = new URL(image, SITE_URL);
   const shouldIndex = index && process.env.VERCEL_ENV !== "preview";
 
   return {
@@ -37,10 +41,10 @@ export function createPageMetadata({
       description,
       images: [
         {
-          url: image,
+          url: imageUrl,
           width: 1200,
           height: 630,
-          alt: "RenDit UI — компонентная система и CSS-движок",
+          alt: imageAlt,
         },
       ],
     },
@@ -48,7 +52,7 @@ export function createPageMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [{ url: imageUrl, alt: imageAlt }],
     },
   };
 }

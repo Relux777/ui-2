@@ -85,7 +85,7 @@ export default function HeaderComponent() {
                 "[:is([data-scrolled],[data-search])_&]:max-sm:h-0",
               ].join(" ")}
             >
-              <span>v0.0.1</span>
+              <span>v0.1.0</span>
             </Link>
           </li>
         </ul>

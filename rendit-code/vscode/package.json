@@ -1,8 +1,8 @@
 {
   "name": "rendit-code",
-  "displayName": "RenDit Code IntelliSense",
-  "description": "Подсказки классов RenDit Code: автодополнение, CSS при наведении, образцы цвета",
-  "version": "0.4.1",
+  "displayName": "RenDit Code — подсказки классов",
+  "description": "Автодополнение классов, описание CSS, образцы цветов и проверка разметки.",
+  "version": "0.1.0",
   "publisher": "rendit",
   "license": "MIT",
   "repository": {
@@ -33,7 +33,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "Расширение запускает движок RenDit Code из папки проекта (rendit-code/, rendit.config.mjs) — это код проекта, поэтому только в доверенных папках."
+      "description": "Для подсказок расширение читает код и настройки открытого проекта. Используйте его только в доверенных папках."
     },
     "virtualWorkspaces": false
   },
@@ -126,24 +126,24 @@
             "twMerge",
             "tv"
           ],
-          "description": "Функции, в строках которых тоже подсказываются классы: cn(\"…\"), clsx(\"…\")"
+          "description": "Имена функций, аргументы которых содержат классы, например cn и clsx."
         },
         "renditCode.colorDecorators": {
           "type": "boolean",
           "default": true,
-          "description": "Показывать образцы цвета рядом с классами bg-…, text-…, border-…"
+          "description": "Показывать образцы цветов рядом с классами цвета."
         },
         "renditCode.validateClasses": {
           "type": "boolean",
           "default": false,
-          "description": "Проверять классы RenDit Code и показывать неизвестные классы в диагностике VS Code"
+          "description": "Показывать предупреждения для неизвестных классов."
         }
       }
     },
     "commands": [
       {
         "command": "renditCode.reload",
-        "title": "RenDit Code: перезагрузить конфиг и токены"
+        "title": "RenDit Code: обновить настройки и токены"
       }
     ]
   }

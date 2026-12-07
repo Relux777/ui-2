@@ -1,34 +1,46 @@
 # RenDit UI
 
-Система дизайн-токенов, React-компоненты и собственный CSS-движок для создания адаптивных интерфейсов.
+Компоненты, дизайн-токены и CSS-движок для React-проектов.
 
-## Разработка
+## Начало работы
 
 ```sh
 npm install
 npm run dev
 ```
 
-Перед публикацией проверьте проект:
+Для production-сборки:
 
 ```sh
-npm run lint
-npm run rendit-code:test
 npm run build
+npm run start
 ```
 
-## SEO и адрес сайта
+## Команды
 
-Основные метаданные, Open Graph, Twitter Cards и Schema.org задаются в `src/app/layout.tsx`.
-У каждой страницы свой заголовок и описание в соответствующем `src/app/**/page.tsx`.
-Пустые разделы остаются `noindex`, пока не будут наполнены полезным содержимым.
+| Команда | Назначение |
+| --- | --- |
+| `npm run dev` | Запустить сайт и пересборку стилей при изменениях |
+| `npm run build` | Собрать стили и production-версию сайта |
+| `npm run start` | Запустить собранный сайт |
+| `npm run lint` | Проверить код |
+| `npm run rendit-code:test` | Запустить тесты движка и расширения |
 
-`NEXT_PUBLIC_SITE_URL` задаёт канонический origin сайта без пути, например
-`https://example.com`. По умолчанию используется текущий адрес проекта
-`https://ui-2-gamma.vercel.app`.
+## В проекте
 
-Для обхода сайта доступны `/robots.txt`, `/sitemap.xml` и `/llms.txt`.
-`llms.txt` — статичный файл в `public/llms.txt`; если canonical-домен меняется,
-обновите в нём ссылку на главную страницу.
+- `src/assets/scss/settings/` — цвета, размеры и другие дизайн-токены.
+- `rendit-code/` — генератор CSS, его команды и интеграция с VS Code.
+- `rendit.config.mjs` — настройки генератора.
 
-`llms.txt` — дополнительная карта проекта для AI-инструментов, а не сигнал ранжирования Google.
+CSS создаётся на основе классов в исходниках и записывается в
+`src/assets/scss/generated/`. Эти файлы обновляются при сборке — вручную их менять
+не нужно.
+
+## Документация
+
+- [RenDit Code](rendit-code/README.md)
+- [Расширение для VS Code](rendit-code/vscode/README.md)
+- [История версий](CHANGELOG.md)
+
+Для production задайте `NEXT_PUBLIC_SITE_URL` — полный адрес сайта без пути,
+например `https://example.com`. Без переменной используется адрес проекта на Vercel.

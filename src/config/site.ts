@@ -18,4 +18,4 @@ if (
 export const SITE_NAME = "RenDit UI";
 export const SITE_URL = siteUrl;
 export const SITE_DESCRIPTION =
-  "Система дизайн-токенов, React-компоненты и собственный CSS-движок для создания адаптивных интерфейсов.";
+  "RenDit UI — компоненты, дизайн-токены и CSS-движок для React-проектов.";

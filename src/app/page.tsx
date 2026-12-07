@@ -7,20 +7,24 @@ import AdvantagesPhoto4 from "@/assets/img/optimization_icon.png";
 import AdvantagesPhoto2 from "@/assets/img/token_icons.png";
 import AdvantagesPhoto5 from "@/assets/img/typography_icon.png";
 import ChevronRightSVG from "@/assets/svg/chevron-right.svg";
+
 import PhoneSection from "@/components/devices/phone";
+
 import { Content1 } from "@/components/ui/Modal/content/content_1";
 import { ModalTrigger } from "@/components/ui/Modal/trigger";
-
 import OTPInput from "@/components/ui/OTPinput";
 import { Spotlight } from "@/components/ui/Spotlight";
 import { ThemeToggleComponent } from "@/components/ui/ThemeToggle";
+
 import { createPageMetadata } from "@/config/seo";
 
 export const metadata = createPageMetadata({
   path: "/",
-  title: "RenDit UI — React-компоненты и SCSS-движок",
+  title: "Компоненты и CSS-движок для React",
   description:
-    "RenDit UI — система дизайн-токенов, готовые React-компоненты и собственный CSS-движок для создания адаптивных интерфейсов.",
+    "React-компоненты, SCSS-токены и генератор CSS для адаптивных интерфейсов. Соберите нужные стили средствами RenDit UI.",
+  image: "/og/home.jpg",
+  imageAlt: "RenDit UI — дизайн-система и CSS-движок для React",
 });
 
 export default function Home() {
@@ -42,17 +46,15 @@ export default function Home() {
             ].join(" ")}
           >
             <span className="w-5 h-5 bg-violet-500 br-full"></span>
-            <span>RenDit UI — свой движок классов</span>
+            <span>Компоненты и CSS-движок для React</span>
           </div>
           <h1 className="font-42/50 font-w-400 my-20">
-            Создавайте веб интерфейсы <br />
-            <span className="text-violet-500">
-              которыми вы будете гордиться
-            </span>
+            Компоненты, токены и стили <br />
+            <span className="text-violet-500">в одной системе</span>
           </h1>
           <p className="text-gray-500">
-            RenDit UI это Мощный SCSS-движок, продуманная система токенов и
-            готовые React-компоненты для ваших самых амбициозных проектов.
+            RenDit UI объединяет React-компоненты, SCSS-токены и CSS-движок для
+            адаптивной вёрстки.
           </p>
           <div className="flex justify-center gap-10 my-20">
             <button
@@ -99,59 +101,59 @@ export default function Home() {
               <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
                 <Image
                   src={AdvantagesPhoto1}
-                  alt="фото"
+                  alt="Иллюстрация шестерён — генерация CSS-классов RenDit Code"
                   width={100}
                   height={100}
                   className="mx-auto"
                 />
                 <h3 className="mb-5">Движок</h3>
-                <p className="text-gray-400">Стили для каждого</p>
+                <p className="text-gray-400">Классы под ваш интерфейс</p>
               </div>
             </div>
             <div className="col-6 md:col-6 lg:col-2 mb-20">
               <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
                 <Image
                   src={AdvantagesPhoto2}
-                  alt="фото"
+                  alt="Иллюстрация дизайн-токенов для настройки интерфейса"
                   width={100}
                   height={100}
                   className="mx-auto"
                 />
                 <h3 className="mt-10 mb-5">Токены</h3>
-                <p className="text-gray-400">Темы адаптируются</p>
+                <p className="text-gray-400">Значения из дизайн-токенов</p>
               </div>
             </div>
             <div className="col-6 md:col-6 lg:col-2 mb-20">
               <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
                 <Image
                   src={AdvantagesPhoto3}
-                  alt="фото"
+                  alt="Цветовая палитра для настройки тем интерфейса"
                   width={100}
                   height={100}
                   className="mx-auto"
                 />
                 <h3 className="mt-10 mb-5">Цвета</h3>
-                <p className="text-gray-400">Цвета OKLCH</p>
+                <p className="text-gray-400">Палитра в OKLCH</p>
               </div>
             </div>
             <div className="col-6 md:col-6 lg:col-2 mb-20">
               <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
                 <Image
                   src={AdvantagesPhoto4}
-                  alt="фото"
+                  alt="Ракета — символ быстрой сборки CSS"
                   width={100}
                   height={100}
                   className="mx-auto"
                 />
                 <h3 className="mt-10 mb-5">Сборка</h3>
-                <p className="text-gray-400">Чистый конечный CSS</p>
+                <p className="text-gray-400">Только нужные стили</p>
               </div>
             </div>
             <div className="col-6 md:col-6 lg:col-2 mb-20">
               <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
                 <Image
                   src={AdvantagesPhoto5}
-                  alt="фото"
+                  alt="Блокнот — иллюстрация гибкой типографики"
                   width={100}
                   height={100}
                   className="mx-auto"
@@ -164,7 +166,7 @@ export default function Home() {
               <div className="relative p-20 shadow-7 br-36 w-full block isolate bg-background cursor-pointer transition-transform duration-300 ease-out hover:translate-y-[-5px]">
                 <Image
                   src={AdvantagesPhoto6}
-                  alt="фото"
+                  alt="Связанные блоки — интеграция дизайн-системы"
                   width={100}
                   height={100}
                   className="mx-auto"
@@ -185,8 +187,8 @@ export default function Home() {
                 Готовые компоненты для ваших проектов
               </h2>
               <p className="text-gray-500 mb-10">
-                Красивые, доступные и гибкие компоненты для создания современных
-                интерфейсов.
+                Примеры кнопок, полей и переключателей — настройте их под свой
+                проект.
               </p>
               <button
                 type="button"

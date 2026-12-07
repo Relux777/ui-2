@@ -1,5 +1,6 @@
 {
-  "name": "ui-2",
+  "name": "rendit-ui",
+  "description": "Компоненты, дизайн-токены и CSS-движок для React-проектов.",
   "version": "0.1.0",
   "private": true,
   "scripts": {
