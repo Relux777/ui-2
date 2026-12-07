@@ -12,7 +12,7 @@ export const metadata = createPageMetadata({
 
 export default function DocsPage() {
   return (
-    <main className="container py-80">
+    <main className="container">
       <header className="max-w-700">
         <h1 className="font-36/40 font-w-400 mb-10">Документация RenDit UI</h1>
         <p className="text-gray-500">
