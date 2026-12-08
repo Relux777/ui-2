@@ -23,6 +23,7 @@ type Props = {
   close?: ModalClose;
   button?: ReactNode;
   buttonClassName?: string;
+  className?: string;
   children: ReactNode;
 };
 
@@ -38,6 +39,7 @@ export function ModalTrigger({
   close,
   button = "Открыть",
   buttonClassName = "",
+  className = "",
   children,
 }: Props) {
   const ref = useRef<ModalHandle>(null);
@@ -64,6 +66,7 @@ export function ModalTrigger({
         tone={tone}
         blur={blur}
         close={close}
+        className={className}
       >
         {children}
       </Modal>

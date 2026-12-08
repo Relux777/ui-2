@@ -493,11 +493,9 @@ export function Modal({
             </button>
           </header>
 
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-20 pt-2 pb-20">
             <ModalCloseContext.Provider value={close}>
               {children}
             </ModalCloseContext.Provider>
-          </div>
         </div>
       </dialog>
     </>

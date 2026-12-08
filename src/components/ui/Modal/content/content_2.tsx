@@ -438,9 +438,14 @@ export function Content2() {
   }
 
   return (
-    <aside>
-      <nav aria-label="Левое меню" className="grid gap-20">
-        <div className="relative flex h-44 items-center overflow-hidden isolate bg-background br-full shadow-glass">
+      <nav aria-label="Левое меню" className="grid gap-20 min-h-0">
+        <div className={[
+            'relative flex items-center overflow-hidden isolate bg-transparent br-full ',
+            'h-44 shadow-glass',
+            'max-lg:mx-20'
+           
+          ].join(' ')}>
+  
           <Spotlight />
 
           <div className="mx-5 flex flex-1 items-center br-full">
@@ -459,7 +464,7 @@ export function Content2() {
               placeholder="Поиск по документации"
               aria-label="Поиск по документации"
               aria-controls="docs-navigation-results"
-              className="h-36 w-full min-w-0 flex-1 bg-transparent outline-none font-14 caret-blue-500 touch:text-[16px] [&::-webkit-search-cancel-button]:hidden placeholder:text-foreground-subtle"
+              className="h-36 w-full min-w-0 flex-1 bg-transparent outline-none font-14 caret-blue-500 touch:text-[16px] [&::-webkit-search-cancel-button]:hidden placeholder:text-foreground-subtle "
             />
 
             <button
@@ -482,7 +487,15 @@ export function Content2() {
           </div>
         </div>
 
-        <div id="docs-navigation-results" className="grid gap-20">
+        <div
+          id="docs-navigation-results"
+          className={[
+            'relative grid overflow-y-auto ',
+            'gap-20 min-h-0',
+            'overscroll-contain scrollbar-thin [scrollbar-color:rgba(255,255,255,0.25)_transparent]',
+            'max-lg:ml-20'
+            
+          ].join(' ')}>
           {filteredSections.length > 0 ? (
             filteredSections.map((section) => (
               <section key={section.title}>
@@ -518,6 +531,6 @@ export function Content2() {
           )}
         </div>
       </nav>
-    </aside>
+    
   )
 }

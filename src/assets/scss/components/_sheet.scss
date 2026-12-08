@@ -127,9 +127,9 @@
     // Без scale: масштаб заставлял бы перерисовывать текст и тень каждый кадр — как у .sheet, только сдвиг
     inset: 0;
     margin: auto;
-    width: min(480px, calc(100vw - 32px));
+    width: min(480px, calc(100vw - 0px));
     height: fit-content;
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - 0px);
     border-radius: 28px;
     translate: 0 24px;
     opacity: 0;
