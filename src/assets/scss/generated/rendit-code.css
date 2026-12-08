@@ -221,8 +221,17 @@
   .mt-20 {
     margin-top: 20px;
   }
+  .mt-40 {
+    margin-top: 40px;
+  }
+  .mt-6 {
+    margin-top: 6px;
+  }
   .mr-0 {
     margin-right: 0;
+  }
+  .mr-10 {
+    margin-right: 10px;
   }
   .mr-4 {
     margin-right: 4px;
@@ -524,6 +533,9 @@
   }
   .min-h-0 {
     min-height: 0;
+  }
+  .min-h-100 {
+    min-height: 100px;
   }
   .min-h-\[calc\(100svh_-_60px\)\] {
     min-height: calc(100svh - 60px);
@@ -845,6 +857,9 @@
   .gap-3 {
     gap: 3px;
   }
+  .gap-32 {
+    gap: 32px;
+  }
   .gap-40 {
     gap: 40px;
   }
@@ -988,6 +1003,9 @@
   }
   .br-16 {
     border-radius: 16px;
+  }
+  .br-24 {
+    border-radius: 24px;
   }
   .br-36 {
     border-radius: 36px;
@@ -1231,6 +1249,9 @@
   .p-10 {
     padding: 10px;
   }
+  .p-14 {
+    padding: 14px;
+  }
   .p-15 {
     padding: 15px;
   }
@@ -1239,6 +1260,9 @@
   }
   .p-20 {
     padding: 20px;
+  }
+  .p-24 {
+    padding: 24px;
   }
   .p-3 {
     padding: 3px;
@@ -1258,6 +1282,9 @@
   .px-12 {
     padding-inline: 12px;
   }
+  .px-14 {
+    padding-inline: 14px;
+  }
   .px-15 {
     padding-inline: 15px;
   }
@@ -1272,6 +1299,9 @@
   }
   .px-7 {
     padding-inline: 7px;
+  }
+  .py-16 {
+    padding-block: 16px;
   }
   .py-20 {
     padding-block: 20px;
@@ -1346,6 +1376,12 @@
   }
   .font-20 {
     font-size: calc(20px * var(--text-scale, 1));
+  }
+  .font-22 {
+    font-size: calc(22px * var(--text-scale, 1));
+  }
+  .font-24 {
+    font-size: calc(24px * var(--text-scale, 1));
   }
   .leading-1\.2 {
     line-height: 1.2;
@@ -1900,6 +1936,9 @@
       opacity: 0.85;
     }
   }
+  .focus\:border-primary:focus {
+    border-color: var(--primary);
+  }
   .focus\:border-secondary:focus {
     border-color: var(--secondary);
   }
@@ -1948,6 +1987,9 @@
   }
   .active\:opacity-80:active {
     opacity: 0.8;
+  }
+  .disabled\:opacity-50:disabled {
+    opacity: 0.5;
   }
   .aria-\[current\=page\]\:border-l-2[aria-current="page"] {
     border-left-width: 2px;
@@ -2081,6 +2123,9 @@
     }
     .sm\:touch-auto {
       touch-action: auto;
+    }
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (width >= 770px) {
