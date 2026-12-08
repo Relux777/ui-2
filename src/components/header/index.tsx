@@ -37,7 +37,7 @@ export default function HeaderComponent() {
             <Link
               href="/"
               className={[
-                "flex items-center justify-between",
+                "flex items-center",
                 "br-100 h-44 w-140 max-sm:w-44",
                 "overflow-hidden",
 
@@ -60,7 +60,7 @@ export default function HeaderComponent() {
                 <LogoSVG width={27} height={27} aria-hidden="true" />
               </div>
 
-              <h2 className="truncate max-sm:hidden">
+              <h2 className="truncate max-sm:hidden font-w-400">
                 РенДит <span className="text-violet-500">UI</span>
               </h2>
             </Link>
