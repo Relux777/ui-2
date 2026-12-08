@@ -38,7 +38,7 @@ export default function HeaderComponent() {
               href="/"
               className={[
                 "flex items-center justify-between",
-                "br-100 h-44 w-131 max-sm:w-44",
+                "br-100 h-44 w-140 max-sm:w-44",
                 "overflow-hidden",
 
                 "transition-[background-color,opacity,scale,width]",
@@ -61,7 +61,7 @@ export default function HeaderComponent() {
               </div>
 
               <h2 className="truncate max-sm:hidden">
-                RenDit <span className="text-violet-500">UI</span>
+                РенДит <span className="text-violet-500">UI</span>
               </h2>
             </Link>
           </li>

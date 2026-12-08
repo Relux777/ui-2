@@ -101,6 +101,9 @@
   .top-80 {
     top: 80px;
   }
+  .top-9 {
+    top: 9px;
+  }
   .top-\[70\%\] {
     top: 70%;
   }
@@ -351,9 +354,6 @@
   .w-113 {
     width: 113px;
   }
-  .w-131 {
-    width: 131px;
-  }
   .w-140 {
     width: 140px;
   }
@@ -431,6 +431,9 @@
   }
   .max-w-700 {
     max-width: 700px;
+  }
+  .max-w-full {
+    max-width: 100%;
   }
   .max-w-none {
     max-width: none;
@@ -904,6 +907,9 @@
   .overflow-visible {
     overflow: visible;
   }
+  .overflow-x-auto {
+    overflow-x: auto;
+  }
   .overflow-x-clip {
     overflow-x: clip;
   }
@@ -1087,6 +1093,9 @@
   .bg-background\/20 {
     background-color: color-mix(in oklab, var(--background) 20%, transparent);
   }
+  .bg-background\/50 {
+    background-color: color-mix(in oklab, var(--background) 50%, transparent);
+  }
   .bg-black {
     background-color: var(--black);
   }
@@ -1254,6 +1263,9 @@
   }
   .px-12 {
     padding-inline: 12px;
+  }
+  .px-14 {
+    padding-inline: 14px;
   }
   .px-15 {
     padding-inline: 15px;

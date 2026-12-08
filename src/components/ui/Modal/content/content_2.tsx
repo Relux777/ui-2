@@ -377,6 +377,15 @@ const normalizeSearch = (value: string) =>
     .replace(/ё/g, 'е')
     .trim()
 
+export function getActiveDocsLabel(pathname: string) {
+  for (const section of sections) {
+    const activeLink = section.links.find((link) => link.href === pathname)
+    if (activeLink) return activeLink.label
+  }
+
+  return 'Справка'
+}
+
 const escapeRegExp = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
