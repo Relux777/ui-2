@@ -18,19 +18,19 @@ export default function DocsLayout({ children }: LayoutProps<"/docs">) {
 
         <ul className="flex items-center p-3 gap-2 br-full bg-foreground/5 backdrop-blur-4">
         <li>
-            <Link href='/' className="flex items-center gap-3 h-30 br-full px-7 bg-surface text-foreground  shadow-2">
+            <Link href='/docs/' className="flex items-center gap-3 h-30 br-full px-7 bg-surface text-foreground  shadow-2">
               <LightBulbSVG width={17} height={17} aria-hidden="true" />
               <span>Справка</span>
             </Link>
         </li>
         <li>
-            <Link href='/' className="flex items-center gap-3 h-30 br-full px-7">
+            <Link href='/docs/components' className="flex items-center gap-3 h-30 br-full px-7">
               <BlocksSVG width={17} height={17} aria-hidden="true" />
               <span>Компоненты</span>
             </Link>
         </li>
         <li>
-            <Link href='/' className="flex items-center gap-3 h-30 br-full px-7">
+            <Link href='/docs/releases' className="flex items-center gap-3 h-30 br-full px-7">
               <StarSVG width={17} height={17} aria-hidden="true" />
               <span>Обновления</span>
             </Link>
