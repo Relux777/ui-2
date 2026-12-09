@@ -20,7 +20,7 @@ export function DocsNavigation() {
 
   return (
     <>
-      <div className="flex justify-center items-center col-span-full fixed max-lg:bottom-90 lg:top-14 left-1/2 z-30 -translate-x-1/2 gap-10">
+      <div className="flex justify-center items-center col-span-full fixed max-lg:bottom-90 lg:top-14 left-1/2 lg:z-30 -translate-x-1/2 gap-10">
         <DocsQuickLinksMobile />
 
         {isDocsPage && (

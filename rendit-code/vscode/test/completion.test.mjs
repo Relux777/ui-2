@@ -172,13 +172,41 @@ test("вне className — списка нет", async () => {
   assert.equal(result, null);
 });
 
+test("const linkClassName — подсказки работают в строке переменной", async () => {
+  const snippet =
+    "const linkClassName = 'flex justify-between text-foreground-muted px-10 transition-colors hover:text-foreground hover:border-foreground/30';";
+  const typed = "hover:text-fore";
+  const doc = docWith(snippet);
+  const pos = new vscode.Position(0, snippet.indexOf(typed) + typed.length);
+  const result = await provider.provideCompletionItems(doc, pos);
+  const items = result?.items ?? [];
+
+  assert.ok(items.some((item) => item.label === "hover:text-foreground"));
+  assert.ok(result.items[0].range);
+  assert.equal(doc.getText(result.items[0].range), typed);
+});
+
+test("обычная строковая переменная не запускает подсказки", async () => {
+  const snippet = `const linkText = "flex";`;
+  const doc = docWith(snippet);
+  const pos = new vscode.Position(0, snippet.indexOf('"flex"') + 5);
+  const result = await provider.provideCompletionItems(doc, pos);
+  assert.equal(result, null);
+});
+
 test("classStrings: строки из массива и из cn()", () => {
-  const values = classStrings(
-    `<div className={["flex", "gap-10"].join(" ")} /><div className="p-4" />`,
-  ).map((s) => s.value);
+  const source = `<div className={["flex", "gap-10"].join(" ")} /><div className="p-4" /> const linkClassName = "hover:bg-primary";`;
+  const strings = classStrings(source);
+  const values = strings.map((s) => s.value);
   assert.ok(values.includes("flex"));
   assert.ok(values.includes("gap-10"));
   assert.ok(values.includes("p-4"));
+  assert.ok(values.includes("hover:bg-primary"));
+  const variable = strings.find((s) => s.value === "hover:bg-primary");
+  assert.equal(
+    source.slice(variable.start, variable.start + variable.value.length),
+    variable.value,
+  );
 });
 
 test("package.json: подсказки внутри строк включены для всех языков", () => {

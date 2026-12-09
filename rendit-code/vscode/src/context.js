@@ -13,6 +13,15 @@ function classFunctions() {
     .get("classFunctions", ["cn", "clsx", "cva", "twMerge", "tv"]);
 }
 
+function isClassVariable(name) {
+  const normalized = name.toLowerCase();
+  return (
+    normalized.endsWith("classname") ||
+    normalized.endsWith("class") ||
+    normalized.endsWith("classes")
+  );
+}
+
 // Текст строки с классами от её начала до позиции (или null, если позиция не в такой строке).
 function classStringBefore(doc, pos) {
   const offset = doc.offsetAt(pos);
@@ -25,6 +34,13 @@ function classStringBefore(doc, pos) {
     before,
   );
   if (attr) return attr[2];
+
+  // const linkClassName = "…" — именованная строка классов, передаваемая в className.
+  const variable =
+    /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=\n;]+)?\s*=\s*(["'`])([^"'`]*)$/g.exec(
+      before,
+    );
+  if (variable && isClassVariable(variable[1])) return variable[3];
 
   // className={["flex", "gap-…"].join(" ")}
   const arrayStart = /\bclassName\s*=\s*\{\s*\[/g;
@@ -97,6 +113,21 @@ function classStrings(text) {
   const attr = /\b(?:className|class)\s*=\s*(?:\{\s*)?(["'`])([^"'`]*)\1/gi;
   for (const m of text.matchAll(attr))
     out.push({ start: m.index + m[0].indexOf(m[1]) + 1, value: m[2] });
+
+  const knownStarts = new Set(out.map((entry) => entry.start));
+
+  // Строковая переменная классов также участвует в hover, цветах и диагностике.
+  const classVariable =
+    /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=\n;]+)?\s*=\s*(["'`])([^"'`]*)\2/g;
+  for (const m of text.matchAll(classVariable)) {
+    if (!isClassVariable(m[1])) continue;
+
+    const start = m.index + m[0].lastIndexOf(m[2]) - m[3].length;
+    if (!knownStarts.has(start)) {
+      out.push({ start, value: m[3] });
+      knownStarts.add(start);
+    }
+  }
 
   // className={["flex", "gap-10"].join(" ")} — строки внутри массива
   const arrayStart = /\bclassName\s*=\s*\{\s*\[/g;

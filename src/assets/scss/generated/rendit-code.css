@@ -2198,6 +2198,9 @@
     .lg\:left-1\/2 {
       left: 50%;
     }
+    .lg\:z-30 {
+      z-index: 30;
+    }
     .lg\:hidden {
       display: none;
     }
