@@ -78,10 +78,12 @@ export default function NavBarComponent() {
   });
 
   const onLinkClick = (e: MouseEvent, i: number) => {
-    // Ctrl/Cmd/Shift + клик — как у обычной ссылки (новая вкладка, окно)
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // Модификаторы и средняя кнопка сохраняют стандартное поведение ссылки.
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
     e.preventDefault();
-    onItemClick(i);
+    onItemClick(i, e.detail);
   };
 
   return (

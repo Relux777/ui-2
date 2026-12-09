@@ -22,6 +22,22 @@ const components = [
     href: "/docs/components#forms",
     keywords: "form forms форма формы submit отправка label validation",
   },
+  {
+    label: "Переключатель",
+    href: "/docs/components#switch",
+    keywords:
+      "switch toggle переключатель тумблер состояние включить выключить",
+  },
+  {
+    label: "Панель вкладок",
+    href: "/docs/components#tab-bar",
+    keywords: "tabs tab bar вкладки панели навигация tabpanel",
+  },
+  {
+    label: "Выпадающее меню",
+    href: "/docs/components#menu",
+    keywords: "menu dropdown меню действия ссылки disclosure",
+  },
 ];
 
 export function Content3() {
