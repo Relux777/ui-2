@@ -744,6 +744,9 @@
   .scroll-smooth {
     scroll-behavior: smooth;
   }
+  .scroll-mt-80 {
+    scroll-margin-top: 80px;
+  }
   .list-decimal {
     list-style-type: decimal;
   }
@@ -1607,6 +1610,11 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
+  .transition-\[background-color\,color\] {
+    transition-property: background-color,color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
   .transition-\[background-color\,opacity\,scale\,width\] {
     transition-property: background-color,opacity,scale,width;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -1624,6 +1632,11 @@
   }
   .transition-\[color\,scale\] {
     transition-property: color,scale;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .transition-\[font-weight\] {
+    transition-property: font-weight;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
@@ -2070,8 +2083,14 @@
     .max-lg\:bottom-90 {
       bottom: 90px;
     }
+    .max-lg\:mx-10 {
+      margin-inline: 10px;
+    }
     .max-lg\:mx-20 {
       margin-inline: 20px;
+    }
+    .max-lg\:mb-40 {
+      margin-bottom: 40px;
     }
     .max-lg\:ml-20 {
       margin-left: 20px;
@@ -2079,8 +2098,15 @@
     .max-lg\:hidden {
       display: none;
     }
+    .max-lg\:size-30 {
+      width: 30px;
+      height: 30px;
+    }
     .max-lg\:gap-20 {
       gap: 20px;
+    }
+    .max-lg\:p-10 {
+      padding: 10px;
     }
     .max-lg\:pt-10 {
       padding-top: 10px;
@@ -2304,6 +2330,12 @@
   @media (prefers-reduced-motion: reduce) {
     .motion-reduce\:before\:transition-none::before {
       transition-property: none;
+      content: var(--rd-content);
+    }
+  }
+  @media (width < 990px) {
+    .max-lg\:before\:left-\[25px\]::before {
+      left: 25px;
       content: var(--rd-content);
     }
   }

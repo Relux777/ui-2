@@ -3,12 +3,11 @@
 import { usePathname } from "next/navigation";
 
 import DotsCircleSVG from "@/assets/svg/dots-circle.svg";
-import ChevronRightSVG from "@/assets/svg/chevron-right.svg";
-import EyeSVG from "@/assets/svg/eye.svg";
 import { Content2 } from "@/components/ui/Modal/content/content_2";
 import { Content3 } from "@/components/ui/Modal/content/content_3";
 import { Content4 } from "@/components/ui/Modal/content/content_4";
 import { ModalTrigger } from "@/components/ui/Modal/trigger";
+import { DocsQuickLinksMobile } from "./docs-quick-links";
 
 const mobileMenuButtonClassName =
   "flex justify-center items-center size-36 lg:hidden br-full bg-background/50 shadow-glass backdrop-blur-4 transition-[background,scale] duration-200 ease-out hover:bg-surface-muted/50 active:scale-95";
@@ -22,17 +21,8 @@ export function DocsNavigation() {
   return (
     <>
       <div className="flex justify-center items-center col-span-full fixed max-lg:bottom-90 lg:top-14 left-1/2 z-30 -translate-x-1/2 gap-10">
+        <DocsQuickLinksMobile />
 
-        <div>
-          <button type="button" className="flex items-center gap-7 h-36 px-7 w-max br-full text-primary backdrop-blur-4 shadow-glass bg-background/50 lg:hidden">
-            <EyeSVG width={18} height={18} aria-hidden="true" />
-            <span>1. Введение</span>
-            <ChevronRightSVG width={18} height={18} aria-hidden="true" className="rotate-90" />
-          </button>
-          <ul>
-            <li>контент быстрый</li>
-          </ul>
-        </div>
         {isDocsPage && (
           <ModalTrigger
             title="Документация"
@@ -53,6 +43,7 @@ export function DocsNavigation() {
             <Content2 />
           </ModalTrigger>
         )}
+
         {isComponentsPage && (
           <ModalTrigger
             title="Компоненты"
@@ -103,6 +94,7 @@ export function DocsNavigation() {
         ) : (
           <Content2 />
         )}
+        
       </aside>
     </>
   );
