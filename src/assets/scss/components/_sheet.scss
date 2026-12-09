@@ -39,10 +39,10 @@
     box-shadow: var(--shadow-6);
     overscroll-behavior: contain;
     // где allow-discrete не понимают, вся строка ниже отбрасывается — остаётся эта
-    transition: translate 0.5s var(--ease-spring);
+    transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     /* biome-ignore lint/suspicious/noDuplicateProperties: запасное transition для браузеров без allow-discrete */
     transition:
-      translate 0.5s var(--ease-spring),
+      translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
       display 0.5s allow-discrete,
       overlay 0.5s allow-discrete;
 
@@ -134,7 +134,7 @@
     translate: 0 24px;
     opacity: 0;
     transition:
-      translate 0.5s var(--ease-spring),
+      translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.25s ease,
       display 0.5s allow-discrete,
       overlay 0.5s allow-discrete;

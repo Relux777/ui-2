@@ -28,6 +28,7 @@
 
   body {
     margin: 0;
+    padding-block-start: env(safe-area-inset-top, 0px);
     min-height: 100vh;
     /* biome-ignore lint/suspicious/noDuplicateProperties: запасной min-height для браузеров без dvh */
     min-height: 100dvh; /* Учитывает динамические панели Safari/Chrome на мобилках */
