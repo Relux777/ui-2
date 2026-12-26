@@ -1,0 +1,376 @@
+// components/_sheet.scss
+// .sheet — окно-лист на <dialog>: на телефоне выезжает снизу (как sheet в iOS и Android), с 620px — панель
+// справа во всю высоту (как модалка right в ozon). .modal — модальное окно с выбором позиции (ниже).
+// Открывается dialog.showModal(): браузер сам держит фокус внутри, Esc закрывает, страница под окном
+// недоступна; окно — в верхнем слое (top layer), поэтому ни размытие, ни прозрачность предков на него
+// не действуют.
+// Появление и уход — переходы с @starting-style и transition-behavior: allow-discrete (где их нет — сразу).
+// Прокрутка страницы под открытым окном выключена (html:has(.sheet[open], .modal[open])).
+// Разметка: <dialog class="sheet"><div class="…во всю высоту листа…">…</div></dialog>.
+@use "../tools/mixins" as *;
+
+@layer components {
+  .sheet,
+  .modal {
+    position: fixed;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: none;
+    // у <dialog> браузер ставит height: fit-content и overflow: auto — высоту задают отступы (inset),
+    // прокручивается содержимое внутри листа
+    height: auto;
+    overflow: hidden;
+    color: var(--foreground);
+    // вверху листа — мягкий оттенок цветов RenDit, как свечение страницы (.aura)
+    background:
+      radial-gradient(
+        80% 140px at 15% 0%,
+        color-mix(in oklab, var(--violet-400) 10%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        70% 120px at 90% 0%,
+        color-mix(in oklab, var(--lime-300) 12%, transparent),
+        transparent
+      ),
+      var(--surface);
+    box-shadow: var(--shadow-6);
+    overscroll-behavior: contain;
+    // где allow-discrete не понимают, вся строка ниже отбрасывается — остаётся эта
+    transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    /* biome-ignore lint/suspicious/noDuplicateProperties: запасное transition для браузеров без allow-discrete */
+    transition:
+      translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      display 0.5s allow-discrete,
+      overlay 0.5s allow-discrete;
+
+    // Под листом страница затемнена и размыта (как в ozon): чем дальше лист смахнули вниз, тем слабее —
+    // долю смахивания (0…1) пишет на лист --sheet-drag (QuickNav), ::backdrop наследует её от <dialog>.
+    // Отпустили — размытие возвращается или тает переходом.
+    &::backdrop {
+      background: rgb(0 0 0 / 0%);
+      backdrop-filter: blur(0);
+      transition:
+        background-color 0.35s ease,
+        backdrop-filter 0.35s ease,
+        display 0.35s allow-discrete,
+        overlay 0.35s allow-discrete;
+    }
+
+    &[open]::backdrop {
+      background: rgb(0 0 0 / calc(28% * (1 - var(--sheet-drag, 0))));
+      backdrop-filter: blur(calc(8px * (1 - var(--sheet-drag, 0))));
+    }
+
+    // пока лист тянут пальцем — размытие идёт за пальцем без задержки
+    &[data-dragging]::backdrop {
+      transition: none;
+    }
+
+    @starting-style {
+      &[open]::backdrop {
+        background: rgb(0 0 0 / 0%);
+        backdrop-filter: blur(0);
+      }
+    }
+
+    // телефон — лист снизу, над полосой «Домой»
+    @include down(sm) {
+      inset: auto 0 0;
+      width: 100%;
+      max-height: 85dvh;
+      border-radius: 28px 28px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      translate: 0 100%;
+
+      &[open] {
+        translate: 0 0;
+      }
+
+      @starting-style {
+        &[open] {
+          translate: 0 100%;
+        }
+      }
+    }
+
+    // планшет и компьютер — панель справа с полями 8px
+    @include up(sm) {
+      inset: 8px 8px 8px auto;
+      width: min(380px, calc(100vw - 16px));
+      border-radius: 28px;
+      translate: calc(100% + 16px) 0;
+
+      &[open] {
+        translate: 0 0;
+      }
+
+      @starting-style {
+        &[open] {
+          translate: calc(100% + 16px) 0;
+        }
+      }
+    }
+  }
+
+  // ── модальное окно (.modal) — то же стекло и затемнение, что у .sheet, но позиция пропсом ─────────
+  // data-pos="center" — карточка по центру (по умолчанию), right/left — панель сбоку, bottom — лист снизу.
+  // На телефоне позиция своя — data-phone (по умолчанию bottom: лист смахивается вниз за шапку).
+  // data-inline — окно внутри родительской рамки (превью в конструкторе): absolute, без верхнего слоя.
+  .modal {
+    // центр: высота по содержимому (fit-content не тянется между top и bottom, поэтому margin: auto
+    // центрирует по обеим осям), максимум — экран минус поля; прокручивается содержимое внутри.
+    // Появление и уход — translate + opacity: карточка не успевает уехать за экран, поэтому гаснет
+    // за 0.25 с (display: none включается только в конце 0.5 с — резкого исчезновения нет).
+    // Без scale: масштаб заставлял бы перерисовывать текст и тень каждый кадр — как у .sheet, только сдвиг
+    inset: 0;
+    margin: auto;
+    width: min(480px, calc(100vw - 0px));
+    height: fit-content;
+    max-height: calc(100dvh - 0px);
+    border-radius: 28px;
+    translate: 0 24px;
+    opacity: 0;
+    transition:
+      translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease,
+      display 0.5s allow-discrete,
+      overlay 0.5s allow-discrete;
+
+    &[open] {
+      translate: 0 0;
+      opacity: 1;
+    }
+
+    @starting-style {
+      &[open] {
+        translate: 0 24px;
+        opacity: 0;
+      }
+    }
+
+    // панель справа (высота — между inset, как у .sheet на планшете)
+    &[data-pos="right"] {
+      inset: 8px 8px 8px auto;
+      margin: 0;
+      width: min(380px, calc(100vw - 16px));
+      height: auto;
+      translate: calc(100% + 16px) 0;
+      // панель уезжает за край целиком — гаснуть не нужно
+      opacity: 1;
+
+      &[open] {
+        translate: 0 0;
+      }
+
+      @starting-style {
+        &[open] {
+          translate: calc(100% + 16px) 0;
+        }
+      }
+    }
+
+    // панель слева
+    &[data-pos="left"] {
+      inset: 8px auto 8px 8px;
+      margin: 0;
+      width: min(380px, calc(100vw - 16px));
+      height: auto;
+      translate: calc(-100% - 16px) 0;
+      opacity: 1;
+
+      &[open] {
+        translate: 0 0;
+      }
+
+      @starting-style {
+        &[open] {
+          translate: calc(-100% - 16px) 0;
+        }
+      }
+    }
+
+    // лист снизу — и на компьютере, если выбрали bottom
+    &[data-pos="bottom"] {
+      inset: auto 0 0;
+      margin: 0;
+      width: 100%;
+      height: fit-content;
+      max-height: 85dvh;
+      border-radius: 28px 28px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      translate: 0 100%;
+      opacity: 1;
+
+      &[open] {
+        translate: 0 0;
+      }
+
+      @starting-style {
+        &[open] {
+          translate: 0 100%;
+        }
+      }
+    }
+
+    // превью: окно внутри родительской рамки
+    &[data-inline] {
+      position: absolute;
+      width: min(480px, calc(100% - 16px));
+      max-height: calc(100% - 16px);
+    }
+
+    // затемнение появляется плавно, а размытие — сразу: анимировать backdrop-filter — это заново
+    // фильтровать весь экран на каждом кадре (на слабых дёргается). Цвет дешёвый — он и плавный.
+    // При смахивании вниз размытие по-прежнему следует за пальцем (--sheet-drag), как у .sheet.
+    &::backdrop {
+      transition:
+        background-color 0.35s ease,
+        display 0.35s allow-discrete,
+        overlay 0.35s allow-discrete;
+    }
+
+    // телефон — позиция из data-phone (правила ниже data-pos, поэтому на телефоне побеждают)
+    @include down(sm) {
+      &[data-phone="bottom"] {
+        inset: auto 0 0;
+        margin: 0;
+        width: 100%;
+        height: fit-content;
+        max-height: 85dvh;
+        border-radius: 28px 28px 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+        translate: 0 100%;
+        opacity: 1;
+
+        &[open] {
+          translate: 0 0;
+        }
+
+        @starting-style {
+          &[open] {
+            translate: 0 100%;
+          }
+        }
+      }
+
+      &[data-phone="right"] {
+        inset: 8px 8px 8px auto;
+        margin: 0;
+        width: min(85vw, 380px);
+        height: auto;
+        translate: calc(100% + 16px) 0;
+        opacity: 1;
+
+        &[open] {
+          translate: 0 0;
+        }
+
+        @starting-style {
+          &[open] {
+            translate: calc(100% + 16px) 0;
+          }
+        }
+      }
+
+      &[data-phone="left"] {
+        inset: 8px auto 8px 8px;
+        margin: 0;
+        width: min(85vw, 380px);
+        height: auto;
+        translate: calc(-100% - 16px) 0;
+        opacity: 1;
+
+        &[open] {
+          translate: 0 0;
+        }
+
+        @starting-style {
+          &[open] {
+            translate: calc(-100% - 16px) 0;
+          }
+        }
+      }
+
+      &[data-phone="center"] {
+        inset: 0;
+        margin: auto;
+        width: min(480px, calc(100vw - 32px));
+        height: fit-content;
+        max-height: calc(100dvh - 32px);
+        border-radius: 28px;
+        translate: 0 24px;
+
+        &[open] {
+          translate: 0 0;
+        }
+
+        @starting-style {
+          &[open] {
+            translate: 0 24px;
+          }
+        }
+      }
+    }
+
+    &[data-closing] {
+      --sheet-drag: 1;
+    }
+
+    &[data-closing][data-close="fade"] {
+      translate: 0 0;
+      opacity: 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="center"] {
+      translate: 0 24px;
+      opacity: 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="right"] {
+      translate: calc(100% + 16px) 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="left"] {
+      translate: calc(-100% - 16px) 0;
+    }
+
+    &[data-closing][data-close="slide"][data-pos="bottom"] {
+      translate: 0 100%;
+    }
+
+    @include down(sm) {
+      &[data-closing][data-close="slide"][data-phone="center"] {
+        translate: 0 24px;
+        opacity: 0;
+      }
+
+      &[data-closing][data-close="slide"][data-phone="right"] {
+        translate: calc(100% + 16px) 0;
+      }
+
+      &[data-closing][data-close="slide"][data-phone="left"] {
+        translate: calc(-100% - 16px) 0;
+      }
+
+      &[data-closing][data-close="slide"][data-phone="bottom"] {
+        translate: 0 100%;
+      }
+    }
+  }
+
+  html:has(.sheet[open], .modal[open]:not([data-inline])) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .sheet::backdrop,
+    .modal,
+    .modal::backdrop {
+      transition: none;
+    }
+  }
+}

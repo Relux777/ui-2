@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
-    "rendit-code:test": "node rendit-code/test.mjs && node --test rendit-code/vscode/test/"
+    "rendit-code:test": "node rendit-code/test.mjs && node --test rendit-code/test/ rendit-code/vscode/test/ packages/create-rendit/test/"
   },
   "dependencies": {
     "next": "16.5.0",

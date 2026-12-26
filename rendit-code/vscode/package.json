@@ -1,10 +1,12 @@
 {
   "name": "rendit-code",
   "displayName": "RenDit Code — подсказки классов",
-  "description": "Автодополнение классов, описание CSS, образцы цветов и проверка разметки.",
-  "version": "0.1.0",
+  "description": "Автодополнение классов движка RenDit UI: CSS по наведению, образцы цветов и диагностика в VS Code.",
+  "version": "0.1.2",
   "publisher": "rendit",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "homepage": "https://ui-2-gamma.vercel.app/docs/install",
   "repository": {
     "type": "git",
     "url": "https://github.com/Relux777/ui-2.git",
@@ -29,6 +31,15 @@
   "categories": [
     "Programming Languages",
     "Linters"
+  ],
+  "keywords": [
+    "rendit",
+    "css",
+    "utility classes",
+    "intellisense",
+    "autocomplete",
+    "react",
+    "nextjs"
   ],
   "capabilities": {
     "untrustedWorkspaces": {

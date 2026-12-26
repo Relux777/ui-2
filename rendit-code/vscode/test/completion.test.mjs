@@ -306,15 +306,26 @@ test("resolveCoreDir: движок проекта важнее встроенн�
     const project = path.join(tmp, "project");
     const extensionDir = path.join(tmp, "extension");
     const projectCore = path.join(project, "rendit-code", "core");
+    const packageCore = path.join(
+      project,
+      "node_modules",
+      "rendit-engine",
+      "core",
+    );
     const bundled = path.join(extensionDir, "engine");
 
     mkdirSync(projectCore, { recursive: true });
+    mkdirSync(packageCore, { recursive: true });
     mkdirSync(bundled, { recursive: true });
     writeFileSync(path.join(projectCore, "config.mjs"), "");
+    writeFileSync(path.join(packageCore, "config.mjs"), "");
     writeFileSync(path.join(bundled, "config.mjs"), "");
 
     // проект со своим движком — берём его
     assert.equal(resolveCoreDir(project, extensionDir), projectCore);
+    rmSync(path.join(projectCore, "config.mjs"));
+    // установленный npm-пакет используется перед встроенной копией
+    assert.equal(resolveCoreDir(project, extensionDir), packageCore);
     // движка в проекте нет — встроенный
     assert.equal(
       resolveCoreDir(path.join(tmp, "empty"), extensionDir),

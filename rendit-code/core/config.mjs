@@ -16,7 +16,7 @@ export const DEFAULTS = {
   output: "src/assets/scss/generated/rendit-code.css",
   screensOutput: "src/assets/scss/generated/_screens.scss",
   versionOutput: "src/assets/scss/generated/_version.scss",
-  // SCSS-файл со всеми токенами. Движок компилирует его и берёт CSS-переменные:
+  // SCSS- или CSS-файл с токенами; движок берёт из него CSS-переменные:
   //   --ИМЯ: <цвет>        → bg-ИМЯ, text-ИМЯ/50, border-ИМЯ …
   //   --shadow-ИМЯ: …      → shadow-ИМЯ
   //   --radius-ИМЯ: …      → br-ИМЯ
@@ -94,17 +94,30 @@ export async function loadConfig(root) {
 function readVersion(root) {
   try {
     return (
+      JSON.parse(
+        fs.readFileSync(
+          path.join(root, "node_modules", "rendit-engine", "package.json"),
+          "utf8",
+        ),
+      ).version ??
       JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"))
-        .version ?? "0.0.0"
+        .version ??
+      "0.0.0"
     );
   } catch {
-    return "0.0.0";
+    try {
+      return (
+        JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"))
+          .version ?? "0.0.0"
+      );
+    } catch {
+      return "0.0.0";
+    }
   }
 }
 
-// ── Токены ─────────────────────────────────────────────────────────────────
-// Компилируем SCSS (палитра считается циклами Sass — регуляркой её не прочитать),
-// затем собираем все объявления CSS-переменных. Нет пакета sass — читаем исходники как есть.
+// ── токены ─────────────────────────────────────────────────────────────────
+// CSS читается напрямую; SCSS сначала компилируется, чтобы раскрыть Sass-циклы и импорты.
 export async function readTokens(file) {
   const info = {
     colors: [],
@@ -122,21 +135,26 @@ export async function readTokens(file) {
   }
 
   let css = "";
-  try {
-    const sass = await import("sass");
-    const result = sass.compile(file, {
-      style: "expanded",
-      loadPaths: [path.dirname(file)],
-    });
-    css = result.css;
-    info.files = result.loadedUrls
-      .filter((u) => u.protocol === "file:")
-      .map((u) => decodeURIComponent(u.pathname.replace(/^\/(\w:)/, "$1")));
-  } catch (err) {
-    info.warning = `не удалось скомпилировать токены (${err.message.split("\n")[0]}) — читаю файлы без Sass`;
-    const dir = path.dirname(file);
-    for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".scss")))
-      css += fs.readFileSync(path.join(dir, f), "utf8");
+  if (path.extname(file).toLowerCase() === ".css") {
+    css = fs.readFileSync(file, "utf8");
+    info.files = [file];
+  } else {
+    try {
+      const sass = await import("sass");
+      const result = sass.compile(file, {
+        style: "expanded",
+        loadPaths: [path.dirname(file)],
+      });
+      css = result.css;
+      info.files = result.loadedUrls
+        .filter((u) => u.protocol === "file:")
+        .map((u) => decodeURIComponent(u.pathname.replace(/^\/(\w:)/, "$1")));
+    } catch (err) {
+      info.warning = `не удалось скомпилировать токены (${err.message.split("\n")[0]}) — читаю файлы без Sass`;
+      const dir = path.dirname(file);
+      for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".scss")))
+        css += fs.readFileSync(path.join(dir, f), "utf8");
+    }
   }
 
   const values = new Map();

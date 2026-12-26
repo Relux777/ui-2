@@ -4,6 +4,18 @@
 
 ## Начало работы
 
+Создайте Next.js-проект, затем запустите установщик из его корня:
+
+```sh
+npx create-next-app@latest my-app
+cd my-app
+npm create rendit@latest
+```
+
+В установщике выберите движок, расширение VS Code и CSS или SCSS. Он работает с
+npm, pnpm, Yarn Classic/Berry и Bun; установит зависимости через менеджер,
+который указан в `packageManager` или определяется по lock-файлу.
+
 ```sh
 npm install
 npm run dev
@@ -30,15 +42,20 @@ npm run start
 
 - `src/assets/scss/settings/` — цвета, размеры и другие дизайн-токены.
 - `rendit-code/` — генератор CSS, его команды и интеграция с VS Code.
+- `packages/create-rendit/` — интерактивный npm-установщик.
 - `rendit.config.mjs` — настройки генератора.
 
 CSS создаётся на основе классов в исходниках и записывается в
-`src/assets/scss/generated/`. Эти файлы обновляются при сборке — вручную их менять
-не нужно.
+`src/assets/{css|scss}/generated/`. Эти файлы обновляются при сборке — вручную
+их менять не нужно.
+
+Имена опубликованных npm-пакетов: `rendit-engine` (движок и команда CLI
+`rendit`) и `create-rendit` (установщик для команды `npm create rendit`).
 
 ## Документация
 
 - [RenDit Code](rendit-code/README.md)
+- [Пакет установщика](packages/create-rendit/README.md)
 - [Расширение для VS Code](rendit-code/vscode/README.md)
 - [История версий](CHANGELOG.md)
 

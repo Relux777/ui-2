@@ -56,7 +56,7 @@ export default function HeaderComponent() {
                 "[[data-scrolled]_&]:w-44",
               ].join(" ")}
             >
-              <div className="grid place-items-center shrink-0 w-44 h-44 overflow-hidden">
+              <div className="grid place-items-center shrink-0 size-44 overflow-hidden">
                 <LogoSVG width={27} height={27} aria-hidden="true" />
               </div>
 
@@ -119,10 +119,7 @@ export default function HeaderComponent() {
               "[[data-search]_&]:flex-none",
 
               "[:is([data-scrolled],[data-search])_&]:shadow-glass",
-              // '[:is([data-scrolled],[data-search])_&]:backdrop-blur-4',
               "[:is([data-scrolled],[data-search])_&]:bg-background",
-              //'[[data-weak]_&]:[backdrop-filter:none]',
-              //'[[data-weak]_&]:bg-background/85',
             ].join(" ")}
           >
             <Spotlight className={SPOT} />

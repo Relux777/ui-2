@@ -29,7 +29,7 @@ export default function DocsPage() {
             Code.
           </p>
         </section>
-        <section id="sections" className="h-500 scroll-mt-80">
+        <section id="sections" className="h-500 scroll-mt-80 ">
           <h2 className="font-36/40 font-w-400 mb-10">Разделы</h2>
           <p className="text-gray-500">
             Краткие инструкции по компонентам, SCSS-токенам и классам RenDit

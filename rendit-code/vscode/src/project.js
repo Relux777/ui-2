@@ -2,7 +2,8 @@
 // оно импортирует движок и спрашивает его, поэтому подсказки всегда совпадают с тем,
 // что реально попадёт в CSS.
 //
-// Движок берётся из проекта (rendit-code/core) — он главный и знает токены проекта.
+// Движок берётся из проекта (rendit-code/core или node_modules/rendit-engine/core) —
+// он главный и знает токены проекта.
 // Если в проекте движка нет (обычный Next.js, а расширение поставили из Marketplace),
 // работает встроенная копия из пакета расширения (engine/): классы без токенов проекта.
 const vscode = require("vscode");
@@ -20,6 +21,8 @@ function resolveCoreDir(root, extensionDir) {
   const isCore = (dir) => fs.existsSync(path.join(dir, "config.mjs"));
   const projectCore = path.join(root, "rendit-code", "core");
   if (isCore(projectCore)) return projectCore;
+  const packageCore = path.join(root, "node_modules", "rendit-engine", "core");
+  if (isCore(packageCore)) return packageCore;
   const bundled = path.join(extensionDir, "engine");
   return isCore(bundled) ? bundled : null;
 }

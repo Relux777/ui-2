@@ -34,6 +34,11 @@ const components = [
     keywords: "tabs tab bar вкладки панели навигация tabpanel",
   },
   {
+    label: "Блик жидкого стекла",
+    href: "/docs/components#specular-highlight",
+    keywords: "liquid glass specular highlight блик жидкое стекло",
+  },
+  {
     label: "Выпадающее меню",
     href: "/docs/components#menu",
     keywords: "menu dropdown меню действия ссылки disclosure",

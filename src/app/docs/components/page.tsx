@@ -4,6 +4,7 @@ import { TabBar } from "@/components/ui/TabBar";
 import { createPageMetadata } from "@/config/seo";
 import { ComponentsCodeExample } from "./components-code-example";
 import { ComponentsFormDemo } from "./components-form-demo";
+import { SpecularHighlightDemo } from "./specular-highlight-demo";
 
 export const metadata = createPageMetadata({
   path: "/docs/components",
@@ -20,6 +21,25 @@ const buttonClassName =
   "h-40 px-16 br-full font-13 font-w-600 transition hover:opacity-85";
 const inputClassName =
   "h-44 w-full px-14 br-12 border bg-background outline-none focus:border-primary";
+const specularCodeExample = `import { createLensOptics } from "@/components/ui/_internal/create-lens-optics";
+
+const optics = createLensOptics(
+  width,
+  height,
+  window.devicePixelRatio || 1,
+  specularAngle,
+);
+
+for (const node of [filter, displacementMap]) {
+  node.setAttribute("x", String(-optics.pad));
+  node.setAttribute("y", String(-optics.pad));
+  node.setAttribute("width", String(width + optics.pad * 2));
+  node.setAttribute("height", String(height + optics.pad * 2));
+}
+
+displacementMap.setAttribute("href", optics.displacement);
+displacement.setAttribute("scale", String(optics.scale));
+lens.style.setProperty("--lens-rim-image", \`url("\${optics.rim}")\`);`;
 
 export default function DocsComponentsPage() {
   return (
@@ -212,6 +232,26 @@ export default function DocsComponentsPage() {
               Вкладки должны переключать связанное содержимое, а не выполнять
               переход на другой URL. Для навигации между страницами используйте
               ссылки.
+            </p>
+          </section>
+
+          <section id="specular-highlight" className={cardClassName}>
+            <div className="grid gap-6">
+              <h2 className="font-22 font-w-600">Блик жидкого стекла</h2>
+              <p className="font-14 text-foreground-muted">
+                Изменяйте угол источника света: блик следует за направлением
+                нормали по краю линзы. Попробуйте перетащить ползунок на
+                телефоне или клавишами со стрелками.
+              </p>
+            </div>
+            <SpecularHighlightDemo />
+            <ComponentsCodeExample
+              filename="specular-highlight.ts"
+              code={specularCodeExample}
+            />
+            <p className="font-13 text-foreground-muted">
+              Карта преломления задаёт форму линзы, а угол управляет только
+              направлением блика.
             </p>
           </section>
 

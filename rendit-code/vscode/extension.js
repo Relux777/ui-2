@@ -69,8 +69,9 @@ async function activate(context) {
 
   // Конфиг движка, токены или сам движок изменились — сбросить кэш проекта.
   for (const pattern of [
-    "**/{rendit.config.mjs,*.scss,package.json}",
+    "**/{rendit.config.mjs,*.scss,*.css,package.json}",
     "**/rendit-code/core/*.mjs",
+    "**/node_modules/rendit-engine/core/*.mjs",
   ]) {
     const watcher = vscode.workspace.createFileSystemWatcher(pattern);
     context.subscriptions.push(

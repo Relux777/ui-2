@@ -1,0 +1,34 @@
+{
+  "name": "rendit-engine",
+  "displayName": "RenDit Code",
+  "version": "0.1.1",
+  "description": "Утилитный CSS-движок RenDit Code и CLI для проектов Next.js.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "rendit": "cli.mjs"
+  },
+  "types": "./types.d.ts",
+  "files": [
+    "cli.mjs",
+    "index.mjs",
+    "core/",
+    "types.d.ts",
+    "templates/",
+    "extension-version.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "prepack": "node scripts/prepare-templates.mjs"
+  },
+  "keywords": [
+    "css",
+    "utility-css",
+    "nextjs",
+    "rendit"
+  ]
+}

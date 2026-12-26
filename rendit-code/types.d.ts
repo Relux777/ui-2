@@ -10,10 +10,10 @@ export interface RenDitConfig {
   /** Куда писать CSS. */
   output?: string;
   /** Куда писать SCSS-карту брейкпоинтов ($screens). */
-  screensOutput?: string;
+  screensOutput?: string | null;
   /** Куда писать SCSS-переменную $version из package.json. */
-  versionOutput?: string;
-  /** SCSS-файл со всеми токенами (компилируется, CSS-переменные становятся классами). */
+  versionOutput?: string | null;
+  /** SCSS или CSS-файл с токенами (CSS-переменные становятся классами). */
   tokens?: string | null;
   /** Каскадный слой для классов. */
   layer?: string;

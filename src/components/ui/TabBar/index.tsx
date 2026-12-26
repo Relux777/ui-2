@@ -115,9 +115,13 @@ export function TabBar({
     };
   }, [tabs.length]);
 
+  const slot = 100 / Math.max(tabs.length, 1);
   const style = {
     "--nb-i": String(shown),
-    "--nb-w": `${100 / Math.max(tabs.length, 1)}%`,
+    "--nb-w": `${slot}%`,
+    "--nb-active-left": `${shown * slot}%`,
+    "--nb-slot-width": `${slot}%`,
+    "--nb-lens-width": `${slot * 1.32}%`,
     "--lens-filter": `url(#${id}-lens-filter)`,
   } as CSSProperties;
 
